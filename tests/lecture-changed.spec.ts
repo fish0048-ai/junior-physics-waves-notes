@@ -18,7 +18,22 @@ async function openChangedPage(page: Page, urlPath: string) {
   await blockRemoteWrites(page);
   const response = await page.goto(urlPath, { waitUntil: "domcontentloaded" });
   expect(response?.ok()).toBeTruthy();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("load");
+  // 本站 autoplay／loop 的 MP4 會持續佔用連線，networkidle 常等不到。
+  await page.evaluate(() => {
+    document.querySelectorAll("video").forEach((video) => {
+      video.pause();
+      video.removeAttribute("autoplay");
+      video.preload = "none";
+      try {
+        video.removeAttribute("src");
+        video.querySelectorAll("source").forEach((source) => source.remove());
+        video.load();
+      } catch {
+        /* ignore */
+      }
+    });
+  });
 }
 
 async function waitKatexIfNeeded(page: Page) {
