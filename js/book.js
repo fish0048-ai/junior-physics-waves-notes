@@ -4,7 +4,6 @@
   const cfg = window.APP_CONFIG?.book || window.JPWN_BOOK_MANIFEST || {};
   const statusEl = document.getElementById("book-status");
   const pagesEl = document.getElementById("book-pages");
-  const labsEl = document.getElementById("book-labs");
   const barEl = document.getElementById("book-bar");
   const KEEP_IDS = new Set(["cover-class", "cover-name", "cover-seat", "cover-form"]);
 
@@ -21,9 +20,14 @@
   const pauseBtn = document.getElementById("btn-book-pause");
   const isFile = location.protocol === "file:";
 
+  function scopeNeedsLabs(scope) {
+    return (scope || "all") === "lab";
+  }
+
   function readyNow() {
+    if (scopeNeedsLabs(pendingScope)) return haveLabs;
     if (paused && coreCount() > 0) return true;
-    return haveCore && (!labsEl?.checked || haveLabs);
+    return haveCore;
   }
 
   function paintPauseBtn() {
@@ -56,7 +60,7 @@
       status: "paused",
       done,
       total: Math.max(done, 1),
-      labs: !!labsEl?.checked
+      labs: haveLabs
     });
     if (done) finishMath();
   }
@@ -107,7 +111,8 @@
     }
     document.getElementById("btn-book-pdf")?.setAttribute("disabled", "disabled");
     document.getElementById("btn-book-key")?.setAttribute("disabled", "disabled");
-    if (labsEl) labsEl.disabled = true;
+    document.getElementById("btn-lab-pdf")?.setAttribute("disabled", "disabled");
+    document.getElementById("btn-lab-key")?.setAttribute("disabled", "disabled");
     return;
   }
 
@@ -326,7 +331,6 @@
     // 過濾已載入的，收集待載清單（保留原序）
     const pending = [];
     for (let i = 0; i < list.length; i += 1) {
-      if (label.indexOf("實驗") !== -1 && !labsEl?.checked) break;
       const item = list[i];
       if (pagesEl.querySelector('[data-src="' + item.file + '"]')) {
         if (progress) progress.done += 1;
@@ -344,7 +348,6 @@
     async function worker() {
       while (dispatchIdx < pending.length) {
         await waitIfPaused();
-        if (label.indexOf("實驗") !== -1 && !labsEl?.checked) break;
         const slot = dispatchIdx++;
         const { item } = pending[slot];
         const total = progress ? progress.total : list.length;
@@ -366,7 +369,7 @@
           status: paused ? "paused" : "running",
           done: n,
           total,
-          labs: !!labsEl?.checked
+          labs: haveLabs || label.indexOf("實驗") !== -1
         });
         await yieldTick();
       }
@@ -407,8 +410,8 @@
     paintPauseBtn();
     const extra = failed.length ? "無法載入：" + failed.join("、") + "。" : "";
     const hint = lastError ? "原因：" + lastError + "。" : "";
-    if (!haveCore) {
-      window.JPWNBookCache?.writeProgress({ status: "error", done: 0, total: 0, labs: !!labsEl?.checked });
+    if (!haveCore && !haveLabs) {
+      window.JPWNBookCache?.writeProgress({ status: "error", done: 0, total: 0, labs: false });
       setBar(0, 0);
       setStatus("沒有載入任何頁面。" + extra + hint + "請按「重新合成」再試一次。");
       return;
@@ -418,17 +421,17 @@
       status: failed.length ? "error" : "done",
       done: failed.length ? 0 : 1,
       total: 1,
-      labs: !!labsEl?.checked
+      labs: haveLabs
     });
     setBar(0, 0);
     if (failed.length) {
-      setStatus(extra + hint + "已載入的頁面仍可下載。請按「下載整本 PDF」或分章下載。");
+      setStatus(extra + hint + "已載入的頁面仍可下載。請按「下載整本講義 PDF」或「下載實驗專區 PDF」。");
       return;
     }
     if (pendingPrint !== null) {
       setStatus("合成完成，接著會直接下載 PDF。");
     } else {
-      setStatus("合成完成。可下載整本，或先按「第 1 章」分章下載（較快）。");
+      setStatus("合成完成。講義與實驗請分開下載；也可先按「第 1 章」分章下載（較快）。");
     }
   }
 
@@ -436,15 +439,34 @@
     const want = scope || "all";
     pagesEl.querySelectorAll(".book-section").forEach((sec) => {
       const ch = sec.dataset.chapter || "";
-      sec.classList.toggle("is-print-skip", want !== "all" && ch !== want);
+      const kind = sec.dataset.kind || "";
+      if (want === "all") {
+        // 整本講義：永遠不含實驗／學習單
+        sec.classList.toggle("is-print-skip", kind === "lab" || ch === "lab");
+      } else {
+        sec.classList.toggle("is-print-skip", ch !== want);
+      }
     });
   }
 
   function scopeTitle(scope) {
-    if (scope === "all") return "整本";
+    if (scope === "all") return "整本講義";
     if (scope === "cover") return "封面";
     if (scope === "lab") return "實驗專區";
     return "第" + scope + "章";
+  }
+
+  function scopeFilename(scope, withAnswers) {
+    const label = scopeTitle(scope);
+    if (scope === "lab") {
+      return withAnswers ? "國中理化_實驗專區_含答案.pdf" : "國中理化_實驗專區.pdf";
+    }
+    if (scope === "all") {
+      return withAnswers ? "國中理化_整本講義_含答案.pdf" : "國中理化_整本講義.pdf";
+    }
+    return withAnswers
+      ? "國中理化_" + label + "_講義_含答案.pdf"
+      : "國中理化_" + label + "_講義.pdf";
   }
 
   let exporting = false;
@@ -496,27 +518,25 @@
     pendingScope = "all";
     setPrintScope(scope);
     const label = scopeTitle(scope);
-    const filename = withAnswers
-      ? "國中理化_" + label + "_講義_含答案.pdf"
-      : "國中理化_" + label + "_講義.pdf";
-    setStatus("正在輸出「" + label + "」PDF，完成後會自動下載。");
+    const filename = scopeFilename(scope, withAnswers);
+    setStatus("正在輸出「" + label + "」PDF（與另一類內容分開）。");
     downloadBook(withAnswers, filename);
   }
 
   function requestDownload(withAnswers, scope) {
     pendingPrint = withAnswers;
     pendingScope = scope || "all";
-    if (scope === "lab" && labsEl && !labsEl.checked) {
-      labsEl.checked = true;
-      setStatus("會先附上實驗專區，再下載。");
+    if (scopeNeedsLabs(pendingScope) && !haveLabs) {
+      setStatus("會先載入實驗專區與學習單，再下載實驗 PDF。");
     }
     if (readyNow() && (!building || paused)) {
       tryAutoDownload();
       return;
     }
-    setStatus("載入完成後會直接下載 PDF。整本較久，建議分章下載。");
+    setStatus("載入完成後會直接下載 PDF。講義與實驗分開存檔。");
     toast("合成完成後會自動下載，請保持這一頁開著。");
     if (!building) build();
+    else queued = true;
   }
 
   async function build() {
@@ -530,7 +550,7 @@
     pauseWait = null;
     lastError = "";
     paintPauseBtn();
-    const wantLabs = !!labsEl?.checked;
+    const wantLabs = scopeNeedsLabs(pendingScope) || haveLabs;
     const failed = [];
     const api = window.JPWNBookCache;
 
@@ -546,8 +566,13 @@
     }
 
     const core = coreList();
-    const labs = wantLabs ? labList() : [];
-    const progress = { done: 0, total: (haveCore ? 0 : core.length) + (wantLabs && !haveLabs ? labs.length : 0) };
+    const labs = labList();
+    const needCore = !haveCore;
+    const needLabs = wantLabs && !haveLabs;
+    const progress = {
+      done: 0,
+      total: (needCore ? core.length : 0) + (needLabs ? labs.length : 0)
+    };
     api?.writeProgress({ status: "running", done: 0, total: progress.total, labs: wantLabs });
 
     if (!haveCore && !core.length) {
@@ -557,21 +582,20 @@
       return;
     }
 
-    if (!haveCore) {
+    if (needCore) {
       setStatus("正在載入封面與各節講義……");
       failed.push(...await appendList(core, " ", progress));
       haveCore = coreCount() > 0;
     }
 
-    if (wantLabs && !haveLabs) {
-      setStatus("正在附加實驗專區……");
-      failed.push(...await appendList(labs, "實驗 ", progress));
-      haveLabs = true;
-    }
-
-    if (!wantLabs && haveLabs) {
-      pagesEl.querySelectorAll('.book-section[data-kind="lab"]').forEach((el) => el.remove());
-      haveLabs = false;
+    if (needLabs) {
+      if (!labs.length) {
+        lastError = "找不到實驗專區清單。";
+      } else {
+        setStatus("正在載入實驗專區與學習單……");
+        failed.push(...await appendList(labs, "實驗 ", progress));
+        haveLabs = pagesEl.querySelectorAll('.book-section[data-kind="lab"]').length > 0;
+      }
     }
 
     building = false;
@@ -592,22 +616,12 @@
 
   document.getElementById("btn-book-pdf")?.addEventListener("click", () => requestDownload(false, "all"));
   document.getElementById("btn-book-key")?.addEventListener("click", () => requestDownload(true, "all"));
+  document.getElementById("btn-lab-pdf")?.addEventListener("click", () => requestDownload(false, "lab"));
+  document.getElementById("btn-lab-key")?.addEventListener("click", () => requestDownload(true, "lab"));
   pauseBtn?.addEventListener("click", () => {
     if (paused) resumeBuild();
     else if (building) pauseBuild();
     else build();
-  });
-  labsEl?.addEventListener("change", () => {
-    if (!labsEl.checked) {
-      pagesEl.querySelectorAll('.book-section[data-kind="lab"]').forEach((el) => el.remove());
-      haveLabs = false;
-      setStatus("會拿掉實驗專區，前面各章留著。");
-      if (!building) paintPauseBtn();
-      return;
-    }
-    setStatus("會在最後加上實驗專區。");
-    if (!building) build();
-    else queued = true;
   });
 
   (function renderChapterPrintButtons() {
@@ -622,7 +636,6 @@
       if (!ch) return;
       btns.push('<button type="button" class="btn btn-ghost" data-print-ch="' + ch + '">第 ' + ch + " 章</button>");
     });
-    btns.push('<button type="button" class="btn btn-ghost" data-print-ch="lab">實驗專區</button>');
     host.innerHTML = btns.join("");
     host.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-print-ch]");
@@ -643,7 +656,7 @@
     }
   });
 
-  setStatus("正在載入整本講義。可按「暫停合成」去看其他講義。");
+  setStatus("正在載入講義（不含實驗）。可按「暫停合成」去看其他頁。");
   paintPauseBtn();
   build();
 })();

@@ -18,38 +18,42 @@
   <div class="wrap workbook">
     <section class="hero no-print">
       <span class="kicker">國中八年級　理化講義</span>
-      <h1>下載整本講義</h1>
-      <p>這一頁會逐節載入。可按「暫停合成」去看其他講義，回來再按「繼續合成」。載完後按下載，檔案會直接存到電腦，<strong>不必再從列印另存 PDF</strong>。</p>
-      <p class="note">不能直接雙擊 HTML（file://）；要用本機網站或 GitHub Pages 打開。</p>
+      <h1>下載 PDF</h1>
+      <p>這一頁會逐節載入。可按「暫停合成」去看其他講義，回來再按「繼續合成」。載完後按下載；列印視窗請選「另存為 PDF」。</p>
+      <p class="note">不能直接雙擊 HTML（file://）；要用本機網站或 GitHub Pages 打開。<strong>講義與實驗專區（含學習單）分開下載</strong>，不會混在同一份檔。</p>
     </section>
     <article class="card no-print" id="book-controls">
       <div class="section-head">
         <div class="badge calc">冊</div>
         <div>
-          <h2>一次帶走全冊挖空講義</h2>
+          <h2>講義／實驗分開存檔</h2>
           <p>不含段考前練習與章末評量</p>
         </div>
       </div>
-      <p>預設是封面＋各節講義。實驗專區步驟較長，勾選後只會<strong>附加在最後</strong>。</p>
-      <p class="note">合成中可暫停；其他頁頂欄也會顯示進度。下載時請回到這一頁，不要關掉這個分頁。</p>
-      <p>
-        <label class="book-opt">
-          <input type="checkbox" id="book-labs">
-          一併附上實驗專區
-        </label>
-      </p>
-      <p class="note" id="book-status">正在合成整本講義……</p>
+      <p>合成中可暫停；其他頁頂欄也會顯示進度。下載時請回到這一頁，不要關掉這個分頁。</p>
+      <p class="note" id="book-status">正在合成講義……</p>
       <progress id="book-bar" class="book-bar no-print" max="1" value="0" hidden></progress>
-      <p class="note">整本較久，可先用下面「分章下載」。按下去就會存檔，不用開列印視窗。</p>
       <p class="book-actions">
         <button class="btn btn-ghost" id="btn-book-pause" type="button">暫停合成</button>
-        <button class="btn btn-orange" id="btn-book-pdf" type="button">下載整本 PDF</button>
-        <button class="btn btn-ghost" id="btn-book-key" type="button">下載含答案 PDF</button>
+      </p>
+
+      <h3 class="subh">講義 PDF</h3>
+      <p class="note">封面＋各章講義挖空本。<strong>不含</strong>實驗專區與學習單。</p>
+      <p class="book-actions">
+        <button class="btn btn-orange" id="btn-book-pdf" type="button">下載整本講義 PDF</button>
+        <button class="btn btn-ghost" id="btn-book-key" type="button">下載講義含答案 PDF</button>
       </p>
       <details class="book-chapter-details" open>
-        <summary>分章下載</summary>
+        <summary>分章講義下載</summary>
         <p class="book-actions" id="book-chapter-actions"></p>
       </details>
+
+      <h3 class="subh">實驗專區 PDF</h3>
+      <p class="note">實驗步驟頁＋線上學習單（若有）。與講義分開存成另一份檔。</p>
+      <p class="book-actions">
+        <button class="btn btn-orange" id="btn-lab-pdf" type="button">下載實驗專區 PDF</button>
+        <button class="btn btn-ghost" id="btn-lab-key" type="button">下載實驗含答案 PDF</button>
+      </p>
     </article>
     <iframe id="book-loader" class="book-loader no-print" title="講義載入" sandbox="allow-same-origin"></iframe>
     <div id="book-pages" class="book-pages" hidden></div>
