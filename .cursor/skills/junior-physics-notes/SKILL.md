@@ -10,6 +10,7 @@ description: Converts junior-high physics lecture notes into this site's HTML wo
 分冊（做到哪就讀哪）：
 
 - **人工 vs AI 工作流**：[workflow.md](workflow.md)（開做前先對表）
+- **教學核心（課堂準則＋關鍵提問）**：[pedagogy.md](pedagogy.md)（組站前先對表）
 - 探究怎麼寫：[inquiry.md](inquiry.md)
 - 思考習慣與篇寫槽位：[thinking-habits.md](thinking-habits.md)（4-1／4-2 凍結；改寫自 4-3 起）
 - HTML 骨架與 class：[html-templates.md](html-templates.md)
@@ -19,6 +20,7 @@ description: Converts junior-high physics lecture notes into this site's HTML wo
 - 檔名與 config：[reference.md](reference.md)
 - 實驗專區（步驟為主）：[labs.md](labs.md)
 - PDF 頁碼（固定頁底）：[pages.md](pages.md)
+- 教師備課（關鍵提問，不上講義）：`docs/teacher/N-x.md`
 
 範本頁：`ch4.html`、`js/config-ch4.js`、`sections/4-1.html`、`exams/4-1.html`、`review-ch4.html`。實驗專區範本：`lab.html`、`js/config-lab.js`、`sections/lab-1-2.html`。
 
@@ -36,6 +38,7 @@ description: Converts junior-high physics lecture notes into this site's HTML wo
 6. 每個重點卡課文後必備兩層補充：`.extra` 國中程度、`.gifted` 國中資優（見 extras.md）。不能只抄課本。
 7. 實驗專區以**步驟**為主軸：活動紀錄本每一步單獨一格 `.lab-step`，見 `labs.md`。頂欄寫「實驗專區」，不要「第 lab 章」。**不要**練習、段考前練習、章末評量（不要 `#drill`、不要 `exam`／`review`、不要 `exams/lab-*.html`、不要 `review-lab.html`）。
 8. 公式與座標圖用正式數學格式，**必須學術級精準顯示（KaTeX）**，見 [math.md](math.md) 與規則 `jpwn-math.mdc`。禁止 `＝／`、`g/cm 3`、`cm 3`、`10－9` 當正式公式。
+9. **教學核心**見 [pedagogy.md](pedagogy.md) 與規則 `jpwn-pedagogy.mdc`：學生主體階段、合作討論、溫馨情境、小組聆聽、歸納目標。**每節必有關鍵提問**，只寫在 `docs/teacher/N-x.md`，**禁止**出現在學生講義 HTML／PDF。
 
 ## 工作流程
 
@@ -44,6 +47,7 @@ description: Converts junior-high physics lecture notes into this site's HTML wo
 ```
 新章進度（AI；原料由人工交）：
 - [ ] 對照 workflow.md §3：確認講義檔／章號已齊
+- [ ] 讀 pedagogy.md；為每節建／更新 `docs/teacher/N-x.md`（含關鍵提問，不上學生頁）
 - [ ] 讀範本頁（上列五個檔）
 - [ ] 列出小節、每節探究問題、主張方向（填 inquiry.md 那種表）
 - [ ] 抽出定義／挖空／圖／實驗／練習／題庫（不刪）
