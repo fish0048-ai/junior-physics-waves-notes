@@ -2929,6 +2929,47 @@ details.is-exam-nav > a { margin-left: 18px; }
   color: #0f172a;
 }
 
+/* 小組討論提示（學生可見流程；不是教師關鍵提問） */
+.talk-cue {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed #86efac;
+  background: #f7fee7;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #14532d;
+}
+.talk-cue strong {
+  color: #166534;
+}
+.stage-wrap {
+  margin: 10px 0 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.stage-chip {
+  background: #ecfdf5;
+  border: 1.5px solid #86efac;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.stage-chip .viz-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  color: #166534;
+  margin-bottom: 2px;
+}
+.stage-chip .viz-body {
+  margin: 0;
+  font-weight: 700;
+  color: #0f172a;
+}
+
 @media (max-width: 800px) {
   .viz-flow {
     grid-template-columns: 1fr;
@@ -4486,6 +4527,14 @@ html.is-immersive .brand > span:last-child {
     font-size: 9pt;
   }
   .viz-note { font-size: 8.5pt; margin: 1mm 0; }
+  .talk-cue,
+  .stage-chip {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding: 3px 5px;
+    font-size: 8.5pt;
+  }
+  .stage-wrap { gap: 3px; margin: 1.5mm 0; }
   .drill-col { padding: 3px 6px; margin: 0 0 2mm; }
   .drill-col p { margin: 0 0 2px; font-size: 9pt; }
   .drill-grid { gap: 3px; margin: 0 0 2mm; }
