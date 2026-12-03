@@ -319,7 +319,7 @@
       : bookLink;
     const inkBtn = `<button class="btn btn-ghost" id="btn-ink" type="button" aria-pressed="false">筆記</button>`;
     const immersiveBtn = `<button class="btn btn-ghost" id="btn-immersive" type="button" aria-pressed="false">全螢幕</button>`;
-    /* 上課聚焦：先在 4-5 試作，確認後再擴到其他節 */
+    /* 上課聚焦：先在 4-5 試作，確認後再擴到其他節（cache-bust v1） */
     const teachFocusBtn = (page === "section" && currentId === "4-5")
       ? `<button class="btn btn-ghost" id="btn-teach-focus" type="button" aria-pressed="false" title="與紙本同一結構：高亮現在講的卡片，補充暫時收合">上課聚焦</button>`
       : "";

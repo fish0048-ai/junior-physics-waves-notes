@@ -3559,7 +3559,7 @@ html.is-immersive .book-prefetch {
   display: none !important;
 }
 
-/* —— 上課聚焦（4-5 試作）：與紙本同結構，只變焦／高亮 —— */
+/* —— 上課聚焦（4-5 試作）：與紙本同結構，只變焦／高亮（cache-bust v1） —— */
 .teach-focus-hint {
   margin: 8px 0 12px;
   padding: 10px 14px;
