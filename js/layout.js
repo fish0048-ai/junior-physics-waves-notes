@@ -736,7 +736,7 @@
     if (page !== "section" || currentId !== "4-5") return;
     if (document.querySelector("script[data-jpwn-teach-focus]")) return;
     const s = document.createElement("script");
-    s.src = url("js/teach-focus.js");
+    s.src = url("js/teach-focus.js?v=42");
     s.defer = true;
     s.dataset.jpwnTeachFocus = "1";
     document.body.appendChild(s);
