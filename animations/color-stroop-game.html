@@ -15,6 +15,7 @@
     .toolbar,.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
     .toolbar label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;background:#fff;border:1px solid #c5d6e0;border-radius:8px;cursor:pointer;user-select:none}
     .toolbar label[hidden]{display:none!important}
+    .toolbar input[type=number]{width:4.5em;min-height:40px;font:inherit;padding:6px 8px;border:1px solid #afc4d0;border-radius:8px}
     button,select{font:inherit;min-height:48px;padding:10px 16px;border:1px solid #afc4d0;border-radius:10px;color:#193247;background:#fff;cursor:pointer}
     button.primary{background:#076b87;color:#fff;border-color:#076b87}
     button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #e5a12a;outline-offset:3px}
@@ -48,7 +49,7 @@
 <main>
   <small>國中理化 · 4-5 光與顏色 · 課堂小遊戲（投影口頭）</small>
   <h1>色光搶答</h1>
-  <p class="tagline">先熱身「看色光、不念字」，再練「光源 × 色紙 → 眼睛看到什麼」。學生口頭搶答；老師按鍵揭曉。</p>
+  <p class="tagline">先熱身「看色光、不念字」，再練「光源 × 色紙 → 眼睛看到什麼」。空白鍵開始後自動播放到最後。</p>
 
   <div class="toolbar" role="group" aria-label="遊戲設定">
     <label>關卡
@@ -57,7 +58,10 @@
         <option value="2">2｜光源 × 色紙</option>
       </select>
     </label>
-    <label><input type="checkbox" id="countdownOn" checked> 倒數 3 秒</label>
+    <label>間隔
+      <input type="number" id="intervalSec" min="0.3" max="15" step="0.1" value="1" aria-label="翻頁間隔秒數">
+      秒
+    </label>
     <label id="advWrap" hidden><input type="checkbox" id="advanced"> 關 2 進階（黃／青／洋紅）</label>
   </div>
 
@@ -73,16 +77,16 @@
   </div>
 
   <div class="controls">
-    <button type="button" class="primary" id="spaceBtn">空白鍵：顯示答案／下一題</button>
-    <button type="button" id="reshuffle">重來本關</button>
+    <button type="button" class="primary" id="spaceBtn">空白鍵：自動播放</button>
+    <button type="button" id="reshuffle">停止／重來</button>
   </div>
 
   <div class="answer-box" id="answerBox">
     <span class="sr-only" id="live" aria-live="assertive"></span>
-    <div id="answerText">按空白鍵開始。口頭搶答後再按一次顯示答案，再按一次進下一題。</div>
+    <div id="answerText">調好間隔後按空白鍵：出題 → 顯示答案 → 下一題，自動播到本關結束。播放中再按空白可暫停／繼續。</div>
   </div>
 
-  <p class="hint">快捷鍵：空白＝先同畫面顯示答案 → 再按一次下一題（倒數中按空白會先揭答案）。色弱友善：題面與答案都有文字，不只靠色塊。</p>
+  <p class="hint">空白＝開始自動播放（播放中＝暫停／繼續）。間隔預設 1 秒，可手動改。色弱友善：題面與答案都有文字，不只靠色塊。</p>
   <p class="bridge"><strong>收斂：</strong>顏色＝進眼睛的色光，不是字面上的名字。</p>
 </main>
 <script>
@@ -90,7 +94,6 @@
   'use strict';
 
   const ROUND = 10;
-  const COUNT_SEC = 3;
   const RGB = ['100', '010', '001'];
   const MIX = ['110', '101', '011', '111'];
   const NAMES = {
@@ -106,7 +109,7 @@
 
   const $ = (id) => document.getElementById(id);
   const levelEl = $('level');
-  const countdownOn = $('countdownOn');
+  const intervalSec = $('intervalSec');
   const advanced = $('advanced');
   const advWrap = $('advWrap');
   const meta = $('meta');
@@ -125,8 +128,9 @@
   let index = -1;
   let revealed = false;
   let roundDone = false;
-  let countTimer = null;
-  let countLeft = 0;
+  let autoplaying = false;
+  let paused = false;
+  let autoTimer = null;
 
   function andBits(a, b) {
     return a.split('').map((v, i) => (v === '1' && b[i] === '1' ? '1' : '0')).join('');
@@ -206,31 +210,76 @@
     return shuffle(items).slice(0, ROUND);
   }
 
-  function stopCountdown() {
-    if (countTimer) {
-      clearInterval(countTimer);
-      countTimer = null;
+  function getIntervalMs() {
+    const raw = Number(intervalSec.value);
+    const sec = Number.isFinite(raw) ? raw : 1;
+    return Math.round(Math.max(0.3, Math.min(15, sec)) * 1000);
+  }
+
+  function clearAutoTimer() {
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
     }
+  }
+
+  function stopAuto() {
+    clearAutoTimer();
+    autoplaying = false;
+    paused = false;
     countdownEl.textContent = '';
     countdownEl.setAttribute('aria-hidden', 'true');
   }
 
-  function startCountdown() {
-    stopCountdown();
-    if (!countdownOn.checked) return;
-    countLeft = COUNT_SEC;
+  function scheduleAuto() {
+    clearAutoTimer();
+    if (!autoplaying || paused || roundDone) return;
+    autoTimer = setTimeout(autoTick, getIntervalMs());
+  }
+
+  function autoTick() {
+    if (!autoplaying || paused || roundDone) return;
+    if (!revealed) {
+      reveal();
+      scheduleAuto();
+      return;
+    }
+    if (index >= ROUND - 1) {
+      finishRound();
+      return;
+    }
+    goNext();
+    scheduleAuto();
+  }
+
+  function startAuto() {
+    if (roundDone) return;
+    autoplaying = true;
+    paused = false;
+    if (index < 0) goNext();
+    scheduleAuto();
+    syncSpaceBtn();
+    showIdleAnswer(`自動播放中（間隔 ${Number(intervalSec.value) || 1} 秒）。再按空白可暫停。`);
+  }
+
+  function pauseAuto() {
+    if (!autoplaying || paused) return;
+    paused = true;
+    clearAutoTimer();
+    countdownEl.textContent = '暫停';
     countdownEl.setAttribute('aria-hidden', 'false');
-    countdownEl.textContent = String(countLeft);
-    countTimer = setInterval(() => {
-      countLeft -= 1;
-      if (countLeft <= 0) {
-        stopCountdown();
-        countdownEl.textContent = '！';
-        countdownEl.setAttribute('aria-hidden', 'false');
-        return;
-      }
-      countdownEl.textContent = String(countLeft);
-    }, 1000);
+    syncSpaceBtn();
+    showIdleAnswer('已暫停。再按空白鍵繼續自動播放。');
+  }
+
+  function resumeAuto() {
+    if (!autoplaying || !paused || roundDone) return;
+    paused = false;
+    countdownEl.textContent = '';
+    countdownEl.setAttribute('aria-hidden', 'true');
+    scheduleAuto();
+    syncSpaceBtn();
+    showIdleAnswer('繼續自動播放…');
   }
 
   function swatch(bits) {
@@ -258,17 +307,23 @@
   function syncSpaceBtn() {
     if (roundDone) {
       spaceBtn.textContent = '本關結束（可重來）';
+      spaceBtn.disabled = true;
       return;
     }
-    if (index < 0) {
-      spaceBtn.textContent = '空白鍵：開始';
+    spaceBtn.disabled = false;
+    if (!autoplaying && index < 0) {
+      spaceBtn.textContent = '空白鍵：自動播放';
       return;
     }
-    if (!revealed) {
-      spaceBtn.textContent = '空白鍵：顯示答案';
+    if (autoplaying && paused) {
+      spaceBtn.textContent = '空白鍵：繼續';
       return;
     }
-    spaceBtn.textContent = '空白鍵：下一題';
+    if (autoplaying) {
+      spaceBtn.textContent = '空白鍵：暫停';
+      return;
+    }
+    spaceBtn.textContent = '空白鍵：自動播放';
   }
 
   function renderStimulus(q) {
@@ -332,71 +387,74 @@
   }
 
   function buildDeck() {
-    stopCountdown();
+    stopAuto();
     index = -1;
     revealed = false;
     roundDone = false;
     deck = levelEl.value === '1' ? makeStage1() : makeStage2(advanced.checked);
     stimulus.replaceChildren();
     hideOnStageAnswer();
-    prompt.textContent = '按空白鍵開始這一輪。';
+    prompt.textContent = '按空白鍵開始自動播放。';
     updateMeta();
-    showIdleAnswer('新的一輪：空白鍵出題 → 口頭搶答 → 再按空白鍵同畫面顯示答案 → 再按一次下一題。');
+    showIdleAnswer(`調好間隔（目前 ${Number(intervalSec.value) || 1} 秒）後按空白鍵，會自動：出題 → 顯示答案 → 下一題，直到本關結束。`);
+    syncSpaceBtn();
+  }
+
+  function finishRound() {
+    stopAuto();
+    roundDone = true;
+    showIdleAnswer(`本關 ${ROUND} 題播放結束。可按「停止／重來」再抽一輪，或切換關卡。`);
+    live.textContent = '本關結束';
+    countdownEl.textContent = '';
+    countdownEl.setAttribute('aria-hidden', 'true');
+    prompt.textContent = '本關結束。';
     syncSpaceBtn();
   }
 
   function goNext() {
-    stopCountdown();
     if (index >= ROUND - 1 && revealed) {
-      roundDone = true;
-      showIdleAnswer(`本關 ${ROUND} 題結束。可按「重來本關」再抽一輪，或切換關卡。`);
-      live.textContent = '本關結束';
-      countdownEl.textContent = '';
-      prompt.textContent = '本關結束。';
-      syncSpaceBtn();
+      finishRound();
       return;
     }
-    if (index >= ROUND - 1 && !revealed) {
-      // still on last question waiting for reveal — should not happen via spaceAction
-      return;
-    }
+    if (index >= ROUND - 1 && !revealed) return;
     index += 1;
     revealed = false;
     roundDone = false;
     const q = deck[index];
     renderStimulus(q);
     updateMeta();
-    showIdleAnswer('搶答中…再按空白鍵會在同一畫面顯示答案。');
     live.textContent = `第 ${index + 1} 題`;
+    if (autoplaying && !paused) {
+      showIdleAnswer(`自動播放｜第 ${index + 1} 題（間隔 ${Number(intervalSec.value) || 1} 秒後顯示答案）`);
+      prompt.textContent = '搶答中…（即將自動顯示答案）';
+    } else {
+      showIdleAnswer(`第 ${index + 1} 題`);
+    }
     syncSpaceBtn();
-    startCountdown();
   }
 
   function reveal() {
     if (index < 0 || index >= deck.length || revealed) return;
-    stopCountdown();
-    countdownEl.textContent = '';
     revealed = true;
     const q = deck[index];
     const label = answerLabel(q.answerBits);
     showOnStageAnswer(label, q.why);
-    answerText.innerHTML = `<strong>答案：${label}</strong><div class="why">${q.why}</div><p class="why">再按空白鍵進入下一題。</p>`;
+    answerText.innerHTML = `<strong>答案：${label}</strong><div class="why">${q.why}</div>`;
     live.textContent = `答案 ${label}`;
-    prompt.textContent = '答案已顯示在上方。再按空白鍵 → 下一題。';
+    prompt.textContent = autoplaying && !paused
+      ? '答案已顯示（即將自動下一題）'
+      : '答案已顯示。';
     syncSpaceBtn();
   }
 
   function spaceAction() {
     if (roundDone) return;
-    if (index < 0) {
-      goNext();
+    if (!autoplaying) {
+      startAuto();
       return;
     }
-    if (!revealed) {
-      reveal();
-      return;
-    }
-    goNext();
+    if (paused) resumeAuto();
+    else pauseAuto();
   }
 
   levelEl.addEventListener('change', () => {
@@ -406,8 +464,11 @@
   advanced.addEventListener('change', () => {
     if (levelEl.value === '2') buildDeck();
   });
-  countdownOn.addEventListener('change', () => {
-    if (!countdownOn.checked) stopCountdown();
+  intervalSec.addEventListener('change', () => {
+    const raw = Number(intervalSec.value);
+    if (!Number.isFinite(raw)) intervalSec.value = '1';
+    else intervalSec.value = String(Math.max(0.3, Math.min(15, raw)));
+    if (autoplaying && !paused) scheduleAuto();
   });
   spaceBtn.addEventListener('click', spaceAction);
   reshuffleBtn.addEventListener('click', buildDeck);
@@ -418,6 +479,9 @@
       e.preventDefault();
       spaceAction();
     }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && autoplaying && !paused) pauseAuto();
   });
 
   syncAdvVisibility();
