@@ -29,6 +29,10 @@
     .chip .v{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(28px,6vw,40px);font-weight:700}
     .swatch{width:28px;height:28px;border-radius:6px;border:2px solid rgba(255,255,255,.55);flex-shrink:0}
     .prompt{color:#c5d8e6;font-size:clamp(16px,3.2vw,20px);margin:0}
+    .on-stage-answer{display:none;margin-top:6px;padding:14px 18px;border-radius:12px;background:rgba(7,107,135,.92);border:2px solid #7ed0e8;max-width:min(92%,520px)}
+    .on-stage-answer.is-on{display:block}
+    .on-stage-answer .ans{font-size:clamp(28px,7vw,48px);font-weight:800;color:#fff;line-height:1.2}
+    .on-stage-answer .why{margin-top:6px;color:#d7eef5;font-size:clamp(14px,2.8vw,17px);line-height:1.45}
     .answer-box{margin-top:14px;padding:14px 16px;background:#edf5f8;border-radius:12px;border-left:4px solid #087fa4;min-height:72px}
     .answer-box strong{display:block;font-size:clamp(22px,4vw,28px);margin:4px 0 6px}
     .answer-box .why{color:#3d5a6c;font-size:15px}
@@ -62,20 +66,23 @@
     <div class="countdown" id="countdown" aria-hidden="true"></div>
     <div id="stimulus"></div>
     <p class="prompt" id="prompt"></p>
+    <div class="on-stage-answer" id="onStageAnswer" hidden>
+      <div class="ans" id="onStageAns"></div>
+      <div class="why" id="onStageWhy"></div>
+    </div>
   </div>
 
   <div class="controls">
-    <button type="button" class="primary" id="next">下一題（空白鍵）</button>
-    <button type="button" id="reveal">顯示答案（A）</button>
+    <button type="button" class="primary" id="spaceBtn">空白鍵：顯示答案／下一題</button>
     <button type="button" id="reshuffle">重來本關</button>
   </div>
 
   <div class="answer-box" id="answerBox">
     <span class="sr-only" id="live" aria-live="assertive"></span>
-    <div id="answerText">按「下一題」開始。學生先口頭說，再按「顯示答案」。</div>
+    <div id="answerText">按空白鍵開始。口頭搶答後再按一次顯示答案，再按一次進下一題。</div>
   </div>
 
-  <p class="hint">快捷鍵：空白＝下一題（倒數中可跳過）· A＝顯示答案。色弱友善：題面與答案都有文字，不只靠色塊。</p>
+  <p class="hint">快捷鍵：空白＝先同畫面顯示答案 → 再按一次下一題（倒數中按空白會先揭答案）。色弱友善：題面與答案都有文字，不只靠色塊。</p>
   <p class="bridge"><strong>收斂：</strong>顏色＝進眼睛的色光，不是字面上的名字。</p>
 </main>
 <script>
@@ -108,13 +115,16 @@
   const prompt = $('prompt');
   const answerText = $('answerText');
   const live = $('live');
-  const nextBtn = $('next');
-  const revealBtn = $('reveal');
+  const spaceBtn = $('spaceBtn');
   const reshuffleBtn = $('reshuffle');
+  const onStageAnswer = $('onStageAnswer');
+  const onStageAns = $('onStageAns');
+  const onStageWhy = $('onStageWhy');
 
   let deck = [];
   let index = -1;
   let revealed = false;
+  let roundDone = false;
   let countTimer = null;
   let countLeft = 0;
 
@@ -231,10 +241,41 @@
     return span;
   }
 
+  function hideOnStageAnswer() {
+    onStageAnswer.hidden = true;
+    onStageAnswer.classList.remove('is-on');
+    onStageAns.textContent = '';
+    onStageWhy.textContent = '';
+  }
+
+  function showOnStageAnswer(label, why) {
+    onStageAns.textContent = '答案：' + label;
+    onStageWhy.textContent = why;
+    onStageAnswer.hidden = false;
+    onStageAnswer.classList.add('is-on');
+  }
+
+  function syncSpaceBtn() {
+    if (roundDone) {
+      spaceBtn.textContent = '本關結束（可重來）';
+      return;
+    }
+    if (index < 0) {
+      spaceBtn.textContent = '空白鍵：開始';
+      return;
+    }
+    if (!revealed) {
+      spaceBtn.textContent = '空白鍵：顯示答案';
+      return;
+    }
+    spaceBtn.textContent = '空白鍵：下一題';
+  }
+
   function renderStimulus(q) {
     stimulus.replaceChildren();
+    hideOnStageAnswer();
     if (!q) {
-      prompt.textContent = '準備好了再按「下一題」。';
+      prompt.textContent = '準備好了再按空白鍵。';
       return;
     }
     if (q.type === 1) {
@@ -294,44 +335,68 @@
     stopCountdown();
     index = -1;
     revealed = false;
+    roundDone = false;
     deck = levelEl.value === '1' ? makeStage1() : makeStage2(advanced.checked);
     stimulus.replaceChildren();
-    prompt.textContent = '按「下一題」開始這一輪。';
+    hideOnStageAnswer();
+    prompt.textContent = '按空白鍵開始這一輪。';
     updateMeta();
-    showIdleAnswer('新的一輪已準備好。學生先口頭說，再按「顯示答案」。');
-    revealBtn.disabled = true;
+    showIdleAnswer('新的一輪：空白鍵出題 → 口頭搶答 → 再按空白鍵同畫面顯示答案 → 再按一次下一題。');
+    syncSpaceBtn();
   }
 
   function goNext() {
     stopCountdown();
-    if (index >= ROUND - 1) {
-      index = ROUND - 1;
+    if (index >= ROUND - 1 && revealed) {
+      roundDone = true;
       showIdleAnswer(`本關 ${ROUND} 題結束。可按「重來本關」再抽一輪，或切換關卡。`);
       live.textContent = '本關結束';
-      revealBtn.disabled = true;
       countdownEl.textContent = '';
+      prompt.textContent = '本關結束。';
+      syncSpaceBtn();
+      return;
+    }
+    if (index >= ROUND - 1 && !revealed) {
+      // still on last question waiting for reveal — should not happen via spaceAction
       return;
     }
     index += 1;
     revealed = false;
+    roundDone = false;
     const q = deck[index];
     renderStimulus(q);
     updateMeta();
-    showIdleAnswer('搶答中…（先不要看答案）');
+    showIdleAnswer('搶答中…再按空白鍵會在同一畫面顯示答案。');
     live.textContent = `第 ${index + 1} 題`;
-    revealBtn.disabled = false;
+    syncSpaceBtn();
     startCountdown();
   }
 
   function reveal() {
-    if (index < 0 || index >= deck.length) return;
+    if (index < 0 || index >= deck.length || revealed) return;
     stopCountdown();
     countdownEl.textContent = '';
     revealed = true;
     const q = deck[index];
     const label = answerLabel(q.answerBits);
-    answerText.innerHTML = `<strong>答案：${label}</strong><div class="why">${q.why}</div>`;
+    showOnStageAnswer(label, q.why);
+    answerText.innerHTML = `<strong>答案：${label}</strong><div class="why">${q.why}</div><p class="why">再按空白鍵進入下一題。</p>`;
     live.textContent = `答案 ${label}`;
+    prompt.textContent = '答案已顯示在上方。再按空白鍵 → 下一題。';
+    syncSpaceBtn();
+  }
+
+  function spaceAction() {
+    if (roundDone) return;
+    if (index < 0) {
+      goNext();
+      return;
+    }
+    if (!revealed) {
+      reveal();
+      return;
+    }
+    goNext();
   }
 
   levelEl.addEventListener('change', () => {
@@ -344,21 +409,14 @@
   countdownOn.addEventListener('change', () => {
     if (!countdownOn.checked) stopCountdown();
   });
-  nextBtn.addEventListener('click', goNext);
-  revealBtn.addEventListener('click', reveal);
+  spaceBtn.addEventListener('click', spaceAction);
   reshuffleBtn.addEventListener('click', buildDeck);
 
   document.addEventListener('keydown', (e) => {
-    if (e.target && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) {
-      if (e.target.tagName === 'BUTTON') return;
-      // allow shortcuts unless typing in select is open — still ok for space on body
-    }
+    if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (e.code === 'Space') {
       e.preventDefault();
-      goNext();
-    } else if (e.key === 'a' || e.key === 'A') {
-      e.preventDefault();
-      reveal();
+      spaceAction();
     }
   });
 
