@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=43">
+  <link rel="stylesheet" href="../css/style.css?v=44">
 </head>
 <body data-root=".." data-page="section" data-section="4-5">
   <div id="site-header"></div>
@@ -70,31 +70,47 @@
         </div>
       </div>
       <p class="inquiry-ask"><strong>探究線索：</strong>如果白光真的是「純白色一種光」，通過三稜鏡後應該還是白的，還是會拉開成色帶？哪一種色光偏折最少？</p>
-      <p>
-        西元 1666 年，
-        <input class="blank" data-answer="牛頓" style="width:3.5em">
-        讓陽光通過三稜鏡，分解成紅、橙、黃、綠、藍、靛、紫，這種現象稱為
-        <input class="blank" data-answer="色散" style="width:3.5em">。
-        眼睛能看到的連續色帶稱為
-        <input class="blank" data-answer="可見光譜" style="width:5.5em">。
-      </p>
-      <ul class="q">
-        <li>紫光偏折角度
-          <input class="blank" data-answer="最大" style="width:3.2em">、
-          折射角最小，在稜鏡中走得最
-          <input class="blank" data-answer="慢" style="width:2.4em">。
-        </li>
-        <li>紅光偏折角度
-          <input class="blank" data-answer="最小" style="width:3.2em">、
-          折射角最大，在稜鏡中走得最
-          <input class="blank" data-answer="快" style="width:2.4em">。
-        </li>
-        <li>彩虹：陽光通過雨滴發生色散。</li>
-        <li>雷射是
-          <input class="blank" data-answer="單色光" style="width:4em">，
-          通過三稜鏡不會分成七色。
-        </li>
-      </ul>
+      <div class="viz-flow" role="list" aria-label="色散流程">
+        <div class="viz-flow-step" role="listitem">
+          <span class="viz-kicker">① 入射</span>
+          <p class="viz-body">白光（含多種色光）</p>
+        </div>
+        <div class="viz-flow-arrow" aria-hidden="true">→</div>
+        <div class="viz-flow-step" role="listitem">
+          <span class="viz-kicker">② 通過</span>
+          <p class="viz-body">三稜鏡 →
+            <input class="blank" data-answer="色散" style="width:3.5em">
+          </p>
+        </div>
+        <div class="viz-flow-arrow" aria-hidden="true">→</div>
+        <div class="viz-flow-step" role="listitem">
+          <span class="viz-kicker">③ 看到</span>
+          <p class="viz-body">
+            <input class="blank" data-answer="可見光譜" style="width:5.5em">
+            （紅→紫）
+          </p>
+        </div>
+      </div>
+      <div class="viz-pair" aria-label="紅光與紫光對比">
+        <div class="viz-pair-card is-red">
+          <span class="viz-kicker">紅光</span>
+          <p class="viz-body">
+            偏折角度
+            <input class="blank" data-answer="最小" style="width:3.2em">；
+            折射角最大；在稜鏡中走得最
+            <input class="blank" data-answer="快" style="width:2.4em">。
+          </p>
+        </div>
+        <div class="viz-pair-card is-violet">
+          <span class="viz-kicker">紫光</span>
+          <p class="viz-body">
+            偏折角度
+            <input class="blank" data-answer="最大" style="width:3.2em">；
+            折射角最小；在稜鏡中走得最
+            <input class="blank" data-answer="慢" style="width:2.4em">。
+          </p>
+        </div>
+      </div>
       <svg class="diagram" viewBox="0 0 480 180" aria-label="三稜鏡色散">
         <rect width="480" height="180" rx="8" fill="#0f172a"/>
         <polygon points="210,30 300,150 120,150" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
@@ -110,6 +126,17 @@
         <text x="438" y="152" font-size="12" fill="#c4b5fd" font-weight="700">紫</text>
       </svg>
       <p class="caption">紅光偏折最小，紫光偏折最大</p>
+      <p class="viz-note">
+        西元 1666 年，
+        <input class="blank" data-answer="牛頓" style="width:3.5em">
+        讓陽光通過三稜鏡，分解成紅、橙、黃、綠、藍、靛、紫。彩虹：陽光通過雨滴發生色散。
+      </p>
+      <div class="viz-motto">
+        <span class="viz-kicker">口訣卡</span>
+        雷射是
+        <input class="blank" data-answer="單色光" style="width:4em">，
+        通過三稜鏡不會分成七色。
+      </div>
       <section class="extra">
         <div class="ex-title"><span class="tag tag-purple">觀念補充</span> 國中必記：為什麼紫光偏得多？</div>
         <ul class="q">
@@ -285,23 +312,53 @@
         <figcaption>色光三原色（RGB）相加：紅＋綠＝黃、紅＋藍＝洋紅、綠＋藍＝青，三色等亮混合＝白</figcaption>
       </figure>
       <p class="caption">圖源 Wikimedia Commons（SharkD／Jacobolus 等，公有領域）：<a href="https://commons.wikimedia.org/wiki/File:AdditiveColor.svg" target="_blank" rel="noopener">AdditiveColor.svg</a>。</p>
-      <p>
-        不透明物體的顏色，取決於它
-        <input class="blank" data-answer="反射" style="width:3.5em">
-        與
-        <input class="blank" data-answer="吸收" style="width:3.5em">
-        哪些色光。
-      </p>
-      <ul class="q">
-        <li>紅紙反射紅光、吸收其他色光。</li>
-        <li>白紙幾乎反射所有色光；黑紙幾乎吸收所有色光。</li>
-        <li>綠色植物在純綠光下生長較差，因為綠光多被反射、較少被吸收來行光合作用。</li>
-        <li>透明物體的顏色，取決於它讓哪些光
-          <input class="blank" data-answer="透過|通過" style="width:3.5em">。
-          紅玻璃只讓紅光通過。
-        </li>
-        <li>隔著藍玻璃看綠葉，葉子看起來接近黑色（藍玻璃擋住綠光）。</li>
-      </ul>
+      <div class="viz-flow" role="list" aria-label="物體顏色怎麼來">
+        <div class="viz-flow-step" role="listitem">
+          <span class="viz-kicker">① 入射</span>
+          <p class="viz-body">白光打到物體</p>
+        </div>
+        <div class="viz-flow-arrow" aria-hidden="true">→</div>
+        <div class="viz-flow-step" role="listitem">
+          <span class="viz-kicker">② 選擇</span>
+          <p class="viz-body">
+            <input class="blank" data-answer="反射" style="width:3.5em">
+            ／
+            <input class="blank" data-answer="吸收" style="width:3.5em">
+            哪些色光
+          </p>
+        </div>
+        <div class="viz-flow-arrow" aria-hidden="true">→</div>
+        <div class="viz-flow-step" role="listitem">
+          <span class="viz-kicker">③ 進眼睛</span>
+          <p class="viz-body">看到的顏色＝留下來的光</p>
+        </div>
+      </div>
+      <div class="viz-scene" aria-label="常見場景">
+        <div class="viz-scene-card">
+          <span class="viz-kicker">紅紙</span>
+          <p class="viz-body">反射紅光、吸收其他色光。</p>
+        </div>
+        <div class="viz-scene-card">
+          <span class="viz-kicker">白紙／黑紙</span>
+          <p class="viz-body">白紙幾乎反射所有色光；黑紙幾乎吸收所有色光。</p>
+        </div>
+        <div class="viz-scene-card">
+          <span class="viz-kicker">紅玻璃（透明）</span>
+          <p class="viz-body">
+            顏色取決於讓哪些光
+            <input class="blank" data-answer="透過|通過" style="width:3.5em">；
+            紅玻璃只讓紅光通過。
+          </p>
+        </div>
+        <div class="viz-scene-card">
+          <span class="viz-kicker">藍玻璃看綠葉</span>
+          <p class="viz-body">葉子看起來接近黑色（藍玻璃擋住綠光）。</p>
+        </div>
+        <div class="viz-scene-card">
+          <span class="viz-kicker">綠色植物</span>
+          <p class="viz-body">純綠光下生長較差：綠光多被反射、較少被吸收來行光合作用。</p>
+        </div>
+      </div>
       <section class="extra">
         <div class="ex-title"><span class="tag tag-purple">觀念補充</span> 國中必記：看到的顏色從哪來？</div>
         <ul class="q">
@@ -745,20 +802,36 @@
         </div>
       </div>
       <p class="inquiry-ask"><strong>證據卡：</strong>這些句子用來支撐下面的「本節主張」。先對照色散與顏色，再<strong>反過來想</strong>（若物體「自己發紅光」，關燈後紅紙還會紅嗎？）；做一句<strong>合理性檢查</strong>後，再決定你同不同意。</p>
-      <table>
-        <thead>
-          <tr><th>觀念</th><th>記住這句</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>色散</td><td>紅最快、偏最少；紫最慢、偏最多</td></tr>
-          <tr><td>色光三原色</td><td>紅、綠、藍；相加得白</td></tr>
-          <tr><td>色料三原色</td><td>青、洋紅、黃；相減得黑</td></tr>
-          <tr><td>看到的顏色</td><td>反射（或不透明）／透過（透明）的光</td></tr>
-          <tr><td>色相／明度／彩度</td><td>哪種色光／光強弱／色光純不純</td></tr>
-          <tr><td>提亮</td><td>加白易沖淡（彩度降）；往黃偏移較像陽光高光</td></tr>
-          <tr><td>綠幕／藍幕</td><td>去背選與主體差很大的色相；數位常用綠</td></tr>
-        </tbody>
-      </table>
+      <div class="viz-memo" aria-label="考前速記口訣卡">
+        <div class="viz-memo-card">
+          <span class="viz-kicker">色散</span>
+          <p class="viz-body">紅最快、偏最少；紫最慢、偏最多</p>
+        </div>
+        <div class="viz-memo-card">
+          <span class="viz-kicker">色光三原色</span>
+          <p class="viz-body">紅、綠、藍；相加得白</p>
+        </div>
+        <div class="viz-memo-card">
+          <span class="viz-kicker">色料三原色</span>
+          <p class="viz-body">青、洋紅、黃；相減得黑</p>
+        </div>
+        <div class="viz-memo-card">
+          <span class="viz-kicker">看到的顏色</span>
+          <p class="viz-body">反射（不透明）／透過（透明）的光</p>
+        </div>
+        <div class="viz-memo-card">
+          <span class="viz-kicker">色相／明度／彩度</span>
+          <p class="viz-body">哪種色光／光強弱／色光純不純</p>
+        </div>
+        <div class="viz-memo-card">
+          <span class="viz-kicker">提亮</span>
+          <p class="viz-body">加白易沖淡；往黃偏移較像陽光高光</p>
+        </div>
+        <div class="viz-memo-card">
+          <span class="viz-kicker">綠幕／藍幕</span>
+          <p class="viz-body">去背選與主體差很大的色相；數位常用綠</p>
+        </div>
+      </div>
     </article>
 
     <article class="card inquiry-claim" id="claim">
@@ -841,7 +914,7 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="../js/config-ch4.js"></script>
-  <script src="../js/layout.js?v=43"></script>
+  <script src="../js/layout.js?v=44"></script>
   <script src="../js/app.js"></script>
 </body>
 </html>

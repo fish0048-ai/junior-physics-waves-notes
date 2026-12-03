@@ -2778,6 +2778,173 @@ details.is-exam-nav > a { margin-left: 18px; }
   font-size: 13px;
 }
 
+/* —— 圖卡主畫面（紙本＝投影共用；4-5 起用） —— */
+.viz-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 8px;
+  align-items: stretch;
+  margin: 12px 0 14px;
+}
+.viz-flow-step {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 12px 10px;
+  text-align: center;
+  min-width: 0;
+}
+.viz-flow-step .viz-kicker {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+.viz-flow-step .viz-body {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #0f172a;
+  margin: 0;
+}
+.viz-flow-arrow {
+  align-self: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: #16a34a;
+  line-height: 1;
+  padding: 0 2px;
+}
+.viz-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.viz-pair-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 2px solid;
+  background: #fff;
+}
+.viz-pair-card.is-red {
+  border-color: #ef4444;
+  background: #fff7f7;
+}
+.viz-pair-card.is-violet {
+  border-color: #7c3aed;
+  background: #f5f3ff;
+}
+.viz-pair-card .viz-kicker {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+.viz-pair-card.is-red .viz-kicker { color: #b91c1c; }
+.viz-pair-card.is-violet .viz-kicker { color: #6d28d9; }
+.viz-pair-card .viz-body {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.viz-scene {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.viz-scene-card {
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  border-left: 5px solid #16a34a;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.viz-scene-card .viz-kicker {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  color: #166534;
+  margin-bottom: 4px;
+}
+.viz-scene-card .viz-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.viz-motto {
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #86efac;
+  border-left: 5px solid #16a34a;
+  background: #f0fdf4;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.viz-motto .viz-kicker {
+  display: block;
+  font-size: 12px;
+  color: #166534;
+  margin-bottom: 4px;
+  font-weight: 900;
+}
+.viz-note {
+  margin: 6px 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+.viz-memo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.viz-memo-card {
+  background: #fffefb;
+  border: 1.5px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+}
+.viz-memo-card .viz-kicker {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  color: #166534;
+  margin-bottom: 6px;
+}
+.viz-memo-card .viz-body {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #0f172a;
+}
+
+@media (max-width: 800px) {
+  .viz-flow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .viz-flow-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+    padding: 0;
+  }
+  .viz-pair,
+  .viz-scene {
+    grid-template-columns: 1fr;
+  }
+}
+
 .overview {
   background: var(--paper);
   border: 1.5px solid #bbf7d0;
@@ -4282,6 +4449,43 @@ html.is-immersive .brand > span:last-child {
   figure { margin: 0; }
   figcaption, .caption { font-size: 8pt; margin: 0.5mm 0 0; line-height: 1.2; }
   .flow, .flow-h { break-inside: auto; margin: 1.5mm 0; gap: 3px; }
+  .viz-flow,
+  .viz-pair,
+  .viz-scene,
+  .viz-memo,
+  .viz-motto,
+  .viz-pair-card,
+  .viz-scene-card,
+  .viz-memo-card,
+  .viz-flow-step {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .viz-flow {
+    grid-template-columns: 1fr auto 1fr auto 1fr !important;
+    gap: 3px;
+    margin: 1.5mm 0;
+  }
+  .viz-flow-arrow { transform: none !important; font-size: 14px; }
+  .viz-pair { grid-template-columns: 1fr 1fr !important; gap: 3px; margin: 1.5mm 0; }
+  .viz-scene { grid-template-columns: 1fr 1fr !important; gap: 3px; margin: 1.5mm 0; }
+  .viz-memo { grid-template-columns: repeat(3, 1fr) !important; gap: 3px; margin: 1.5mm 0; }
+  .viz-flow-step,
+  .viz-pair-card,
+  .viz-scene-card,
+  .viz-memo-card,
+  .viz-motto {
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .viz-flow-step .viz-body,
+  .viz-pair-card .viz-body,
+  .viz-scene-card .viz-body,
+  .viz-memo-card .viz-body,
+  .viz-motto {
+    font-size: 9pt;
+  }
+  .viz-note { font-size: 8.5pt; margin: 1mm 0; }
   .drill-col { padding: 3px 6px; margin: 0 0 2mm; }
   .drill-col p { margin: 0 0 2px; font-size: 9pt; }
   .drill-grid { gap: 3px; margin: 0 0 2mm; }
