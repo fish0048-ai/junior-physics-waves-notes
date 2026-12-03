@@ -3559,76 +3559,6 @@ html.is-immersive .book-prefetch {
   display: none !important;
 }
 
-/* —— 上課聚焦（4-5 試作）：與紙本同結構，只變焦／高亮（cache-bust v1） —— */
-.teach-focus-hint {
-  margin: 8px 0 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid #86efac;
-  border-left: 5px solid #15803d;
-  background: #ecfdf5;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #14532d;
-}
-html.is-teach-focus .wrap.workbook > article.card {
-  transition: opacity 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-  opacity: 0.42;
-  filter: saturate(0.85);
-}
-html.is-teach-focus .wrap.workbook > article.card.is-focus {
-  opacity: 1;
-  filter: none;
-  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.35), 0 10px 28px rgba(15, 23, 42, 0.08);
-  position: relative;
-  z-index: 1;
-}
-html.is-teach-focus .wrap.workbook > article.card.is-focus .inquiry-ask {
-  font-size: 1.08em;
-  padding: 10px 14px;
-  background: #ffedd5;
-  border-left-width: 6px;
-}
-html.is-teach-focus .wrap.workbook > article.card.is-focus .inquiry-bridge {
-  font-size: 1.05em;
-  font-weight: 700;
-}
-html.is-teach-focus .wrap.workbook > article.card.is-focus .section-head h2 {
-  font-size: 1.15em;
-}
-html.is-teach-focus .wrap.workbook > article.card.is-focus .diagram,
-html.is-teach-focus .wrap.workbook > article.card.is-focus img.diagram-photo,
-html.is-teach-focus .wrap.workbook > article.card.is-focus figure {
-  outline: 2px solid rgba(22, 101, 52, 0.2);
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-html.is-teach-focus .focus-fold:not(.is-focus-open) > :not(.ex-title) {
-  display: none !important;
-}
-html.is-teach-focus .focus-fold > .ex-title {
-  cursor: pointer;
-  user-select: none;
-  margin-bottom: 0;
-}
-html.is-teach-focus .focus-fold > .ex-title::before {
-  content: "▸ ";
-  font-weight: 900;
-  color: #166534;
-}
-html.is-teach-focus .focus-fold.is-focus-open > .ex-title {
-  margin-bottom: 6px;
-}
-html.is-teach-focus .focus-fold.is-focus-open > .ex-title::before {
-  content: "▾ ";
-}
-html.is-teach-focus .focus-fold:not(.is-focus-open) {
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-html.is-immersive #btn-teach-focus {
-  display: inline-flex !important;
-}
 html.is-immersive .toolbar {
   padding: 4px 8px;
   padding-top: max(4px, env(safe-area-inset-top, 0px));
@@ -3723,20 +3653,6 @@ html.is-immersive .brand > span:last-child {
   }
   :root { --sticky-offset: 0px; }
   :where(h1, h2, h3, [id]) { scroll-margin-top: 0; }
-  /* 列印／紙本：關閉聚焦變焦，與完整講義一致 */
-  html.is-teach-focus .wrap.workbook > article.card,
-  html.is-teach-focus .wrap.workbook > article.card.is-focus {
-    opacity: 1 !important;
-    filter: none !important;
-    box-shadow: none !important;
-  }
-  html.is-teach-focus .focus-fold > :not(.ex-title) {
-    display: revert !important;
-  }
-  html.is-teach-focus .focus-fold > .ex-title::before {
-    content: none !important;
-  }
-  .teach-focus-hint { display: none !important; }
   html, body {
     background: #fff !important;
     height: auto !important;
