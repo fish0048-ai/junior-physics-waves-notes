@@ -319,6 +319,10 @@
       : bookLink;
     const inkBtn = `<button class="btn btn-ghost" id="btn-ink" type="button" aria-pressed="false">筆記</button>`;
     const immersiveBtn = `<button class="btn btn-ghost" id="btn-immersive" type="button" aria-pressed="false">全螢幕</button>`;
+    /* 上課聚焦：先在 4-5 試作，確認後再擴到其他節 */
+    const teachFocusBtn = (page === "section" && currentId === "4-5")
+      ? `<button class="btn btn-ghost" id="btn-teach-focus" type="button" aria-pressed="false" title="與紙本同一結構：高亮現在講的卡片，補充暫時收合">上課聚焦</button>`
+      : "";
     const fontScale = `<span class="font-scale no-print" role="group" aria-label="投影字級">
           <button class="btn btn-ghost btn-font" id="btn-font-minus" type="button" title="縮小投影字級">A−</button>
           <span class="font-scale-label" id="font-scale-label">100%</span>
@@ -394,6 +398,7 @@
           <span id="offline-badge" class="offline-badge" hidden aria-live="polite" title="目前離線，已快取內容仍可使用">離線</span>
           ${modeToggle}
           ${immersiveBtn}
+          ${teachFocusBtn}
           ${fontScale}
           ${inkBtn}
           ${tools}
@@ -701,6 +706,7 @@
   setupPrintFolios();
   setupPwa();
   setupBookPrefetch();
+  setupTeachFocusPilot();
 
   if (!document.querySelector("script[data-class-ink], script[data-jpwn-cloud]")) {
     const cloud = document.createElement("script");
@@ -724,6 +730,16 @@
   /* 練習模式：段考頁目錄不要連回講義 */
   if (siteMode === "practice") {
     document.querySelectorAll(".toc a[href*='sections/']").forEach((a) => a.remove());
+  }
+
+  function setupTeachFocusPilot() {
+    if (page !== "section" || currentId !== "4-5") return;
+    if (document.querySelector("script[data-jpwn-teach-focus]")) return;
+    const s = document.createElement("script");
+    s.src = url("js/teach-focus.js");
+    s.defer = true;
+    s.dataset.jpwnTeachFocus = "1";
+    document.body.appendChild(s);
   }
 
   function pagesUrl() {
