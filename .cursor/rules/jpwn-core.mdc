@@ -5,7 +5,7 @@ alwaysApply: true
 
 # 國中理化講義站
 
-先讀技能 `.cursor/skills/junior-physics-notes/SKILL.md`，細節看同資料夾的 `workflow.md`（人工 vs AI）、`inquiry.md`、`html-templates.md`、`math.md`、`extras.md`、`exams.md`、`reference.md`、`labs.md`、`pages.md`。
+先讀技能 `.cursor/skills/junior-physics-notes/SKILL.md`，細節看同資料夾的 `workflow.md`（人工 vs AI）、`pedagogy.md`（**教學核心**）、`inquiry.md`、`html-templates.md`、`math.md`、`extras.md`、`exams.md`、`reference.md`、`labs.md`、`pages.md`。教師關鍵提問在 `docs/teacher/N-x.md`，不上學生講義。
 
 ## 角色
 
