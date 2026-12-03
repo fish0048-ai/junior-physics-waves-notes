@@ -26,8 +26,10 @@
     .stimulus-word{font-size:clamp(64px,16vw,120px);font-weight:800;line-height:1.05;margin:8px 0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
     .pair{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:stretch;width:100%;max-width:640px}
     .chip{flex:1 1 200px;background:#13293a;border:2px solid #2f5368;border-radius:14px;padding:16px 14px;color:#e8f2f7}
-    .chip .k{display:block;font-size:14px;color:#9db4c4;margin-bottom:8px}
-    .chip .v{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(28px,6vw,40px);font-weight:700}
+    .chip .k{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;color:#9db4c4;margin-bottom:10px}
+    .chip .k .ico{width:28px;height:28px;flex-shrink:0;display:block}
+    .chip .v{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(28px,6vw,40px);font-weight:700}
+    .chip .pic{width:48px;height:48px;flex-shrink:0;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
     .swatch{width:28px;height:28px;border-radius:6px;border:2px solid rgba(255,255,255,.55);flex-shrink:0}
     .prompt{color:#c5d8e6;font-size:clamp(16px,3.2vw,20px);margin:0}
     .on-stage-answer{display:none;margin-top:6px;padding:14px 18px;border-radius:12px;background:rgba(7,107,135,.92);border:2px solid #7ed0e8;max-width:min(92%,520px)}
@@ -282,12 +284,38 @@
     showIdleAnswer('繼續自動播放…');
   }
 
-  function swatch(bits) {
-    const span = document.createElement('span');
-    span.className = 'swatch';
-    span.style.background = CSS[bits] || '#888';
-    span.setAttribute('aria-hidden', 'true');
-    return span;
+  function svgEl(html, className) {
+    const wrap = document.createElement('span');
+    wrap.className = className;
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = html;
+    return wrap;
+  }
+
+  function iconLamp(color, className) {
+    const c = color || '#f0c14a';
+    return svgEl(
+      `<svg class="${className}" viewBox="0 0 48 48" width="48" height="48" xmlns="http://www.w3.org/2000/svg">` +
+      `<circle cx="24" cy="18" r="11" fill="${c}" stroke="#fff" stroke-width="2"/>` +
+      `<path d="M17 27h14l-2 6H19z" fill="#c9d6df" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<rect x="19" y="33" width="10" height="4" rx="1" fill="#8aa0b0"/>` +
+      `<path d="M24 2v4M38 10l-3 3M10 10l3 3M42 22h-4M10 22H6" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>` +
+      `</svg>`,
+      className
+    );
+  }
+
+  function iconPaper(color, className) {
+    const c = color || '#f2f5f7';
+    const edge = c === '#1a1a1a' || c === '#000' ? '#6a7a88' : '#fff';
+    return svgEl(
+      `<svg class="${className}" viewBox="0 0 48 48" width="48" height="48" xmlns="http://www.w3.org/2000/svg">` +
+      `<path d="M12 6h18l8 8v28H12z" fill="${c}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M30 6v8h8" fill="none" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M18 22h12M18 28h12M18 34h8" stroke="${edge}" stroke-width="2" stroke-linecap="round" opacity=".55"/>` +
+      `</svg>`,
+      className
+    );
   }
 
   function hideOnStageAnswer() {
@@ -343,15 +371,19 @@
     } else {
       const pair = document.createElement('div');
       pair.className = 'pair';
-      const mk = (kicker, bits, suffix) => {
+      const mk = (kind, kicker, bits, suffix) => {
         const chip = document.createElement('div');
         chip.className = 'chip';
+        const color = CSS[bits] || '#888';
         const k = document.createElement('span');
         k.className = 'k';
-        k.textContent = kicker;
+        k.appendChild(kind === 'source' ? iconLamp(color, 'ico') : iconPaper(color, 'ico'));
+        const kText = document.createElement('span');
+        kText.textContent = kicker;
+        k.appendChild(kText);
         const v = document.createElement('div');
         v.className = 'v';
-        v.appendChild(swatch(bits));
+        v.appendChild(kind === 'source' ? iconLamp(color, 'pic') : iconPaper(color, 'pic'));
         const t = document.createElement('span');
         t.textContent = NAMES[bits] + suffix;
         v.appendChild(t);
@@ -359,8 +391,8 @@
         chip.appendChild(v);
         return chip;
       };
-      pair.appendChild(mk('光源', q.sourceBits, '光'));
-      pair.appendChild(mk('色紙', q.paperBits, '紙'));
+      pair.appendChild(mk('source', '光源', q.sourceBits, '光'));
+      pair.appendChild(mk('paper', '色紙', q.paperBits, '紙'));
       stimulus.appendChild(pair);
       prompt.textContent = '口頭說：看起來是什麼顏色？（紅／綠／藍／黑…）';
     }
