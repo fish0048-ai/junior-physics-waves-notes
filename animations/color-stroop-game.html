@@ -14,6 +14,7 @@
     .tagline{font-size:15px;color:#3d5a6c;margin:0 0 16px}
     .toolbar,.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
     .toolbar label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;background:#fff;border:1px solid #c5d6e0;border-radius:8px;cursor:pointer;user-select:none}
+    .toolbar label[hidden]{display:none!important}
     button,select{font:inherit;min-height:48px;padding:10px 16px;border:1px solid #afc4d0;border-radius:10px;color:#193247;background:#fff;cursor:pointer}
     button.primary{background:#076b87;color:#fff;border-color:#076b87}
     button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #e5a12a;outline-offset:3px}
@@ -286,6 +287,7 @@
   function syncAdvVisibility() {
     const show = levelEl.value === '2';
     advWrap.hidden = !show;
+    advWrap.style.display = show ? '' : 'none';
   }
 
   function buildDeck() {
