@@ -1,5 +1,5 @@
 /* 國中理化講義站 PWA — 離線快取（Phase 1：第 3 章核心） */
-const CACHE_VERSION = "jpwn-pwa-v9";
+const CACHE_VERSION = "jpwn-pwa-v10";
 
 const PRECACHE = [
   "cover.html",
