@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>色光搶答｜看色光、不念字</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f6f8fa;color:#193247;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+    main{max-width:960px;margin:auto;padding:20px 24px 28px}
+    small{color:#547082}
+    h1{font-size:clamp(22px,4vw,30px);line-height:1.35;margin:6px 0 8px}
+    p{margin:8px 0 14px}
+    .tagline{font-size:15px;color:#3d5a6c;margin:0 0 16px}
+    .toolbar,.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+    .toolbar label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;background:#fff;border:1px solid #c5d6e0;border-radius:8px;cursor:pointer;user-select:none}
+    button,select{font:inherit;min-height:48px;padding:10px 16px;border:1px solid #afc4d0;border-radius:10px;color:#193247;background:#fff;cursor:pointer}
+    button.primary{background:#076b87;color:#fff;border-color:#076b87}
+    button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #e5a12a;outline-offset:3px}
+    button:disabled{opacity:.45;cursor:default}
+    .stage{background:#0b1c28;border-radius:18px;padding:28px 20px 24px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;border:1px solid #1e3a4d}
+    .meta{color:#9db4c4;font-size:15px;letter-spacing:.02em}
+    .countdown{font-size:clamp(28px,6vw,42px);font-weight:700;color:#f0c14a;font-variant-numeric:tabular-nums;min-height:1.2em}
+    .stimulus-word{font-size:clamp(64px,16vw,120px);font-weight:800;line-height:1.05;margin:8px 0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+    .pair{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:stretch;width:100%;max-width:640px}
+    .chip{flex:1 1 200px;background:#13293a;border:2px solid #2f5368;border-radius:14px;padding:16px 14px;color:#e8f2f7}
+    .chip .k{display:block;font-size:14px;color:#9db4c4;margin-bottom:8px}
+    .chip .v{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(28px,6vw,40px);font-weight:700}
+    .swatch{width:28px;height:28px;border-radius:6px;border:2px solid rgba(255,255,255,.55);flex-shrink:0}
+    .prompt{color:#c5d8e6;font-size:clamp(16px,3.2vw,20px);margin:0}
+    .answer-box{margin-top:14px;padding:14px 16px;background:#edf5f8;border-radius:12px;border-left:4px solid #087fa4;min-height:72px}
+    .answer-box strong{display:block;font-size:clamp(22px,4vw,28px);margin:4px 0 6px}
+    .answer-box .why{color:#3d5a6c;font-size:15px}
+    .hint{font-size:13px;color:#526c7d;margin-top:10px}
+    .bridge{margin-top:16px;padding:12px 14px;background:#eaf3f7;border-radius:10px;font-size:15px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:480px){main{padding:14px}.stage{min-height:240px;padding:20px 12px}}
+  </style>
+  <link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add('is-embed');</script>
+<main>
+  <small>國中理化 · 4-5 光與顏色 · 課堂小遊戲（投影口頭）</small>
+  <h1>色光搶答</h1>
+  <p class="tagline">先熱身「看色光、不念字」，再練「光源 × 色紙 → 眼睛看到什麼」。學生口頭搶答；老師按鍵揭曉。</p>
+
+  <div class="toolbar" role="group" aria-label="遊戲設定">
+    <label>關卡
+      <select id="level" aria-label="選擇關卡">
+        <option value="1">1｜看色光、不念字</option>
+        <option value="2">2｜光源 × 色紙</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="countdownOn" checked> 倒數 3 秒</label>
+    <label id="advWrap" hidden><input type="checkbox" id="advanced"> 關 2 進階（黃／青／洋紅）</label>
+  </div>
+
+  <div class="stage" id="stage" aria-live="polite">
+    <div class="meta" id="meta">題 0／10</div>
+    <div class="countdown" id="countdown" aria-hidden="true"></div>
+    <div id="stimulus"></div>
+    <p class="prompt" id="prompt"></p>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="primary" id="next">下一題（空白鍵）</button>
+    <button type="button" id="reveal">顯示答案（A）</button>
+    <button type="button" id="reshuffle">重來本關</button>
+  </div>
+
+  <div class="answer-box" id="answerBox">
+    <span class="sr-only" id="live" aria-live="assertive"></span>
+    <div id="answerText">按「下一題」開始。學生先口頭說，再按「顯示答案」。</div>
+  </div>
+
+  <p class="hint">快捷鍵：空白＝下一題（倒數中可跳過）· A＝顯示答案。色弱友善：題面與答案都有文字，不只靠色塊。</p>
+  <p class="bridge"><strong>收斂：</strong>顏色＝進眼睛的色光，不是字面上的名字。</p>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  const ROUND = 10;
+  const COUNT_SEC = 3;
+  const RGB = ['100', '010', '001'];
+  const MIX = ['110', '101', '011', '111'];
+  const NAMES = {
+    '100': '紅', '010': '綠', '001': '藍',
+    '110': '黃', '101': '洋紅', '011': '青',
+    '111': '白', '000': '黑'
+  };
+  const CSS = {
+    '100': '#e23b4a', '010': '#2aa05a', '001': '#3a7bfd',
+    '110': '#e6c200', '101': '#d44ec7', '011': '#1aabb8',
+    '111': '#f2f5f7', '000': '#1a1a1a'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const levelEl = $('level');
+  const countdownOn = $('countdownOn');
+  const advanced = $('advanced');
+  const advWrap = $('advWrap');
+  const meta = $('meta');
+  const countdownEl = $('countdown');
+  const stimulus = $('stimulus');
+  const prompt = $('prompt');
+  const answerText = $('answerText');
+  const live = $('live');
+  const nextBtn = $('next');
+  const revealBtn = $('reveal');
+  const reshuffleBtn = $('reshuffle');
+
+  let deck = [];
+  let index = -1;
+  let revealed = false;
+  let countTimer = null;
+  let countLeft = 0;
+
+  function andBits(a, b) {
+    return a.split('').map((v, i) => (v === '1' && b[i] === '1' ? '1' : '0')).join('');
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function makeStage1() {
+    const items = [];
+    for (let i = 0; i < ROUND; i++) {
+      const word = pick(RGB);
+      let ink = pick(RGB);
+      // ~80% incongruent
+      if (Math.random() < 0.8) {
+        const others = RGB.filter((c) => c !== word);
+        ink = pick(others);
+      } else {
+        ink = word;
+      }
+      items.push({
+        type: 1,
+        wordBits: word,
+        inkBits: ink,
+        answerBits: ink,
+        why: `字寫「${NAMES[word]}」，但顯示色光是「${NAMES[ink]}」→ 說「${NAMES[ink]}」。`
+      });
+    }
+    return items;
+  }
+
+  function makeStage2(useAdvanced) {
+    const sources = useAdvanced ? RGB.concat(MIX) : RGB.slice();
+    const papers = useAdvanced
+      ? RGB.concat(['111', '000'], MIX)
+      : RGB.concat(['111', '000']);
+    const items = [];
+    // Prefer a few guaranteed classic cases
+    const must = [
+      ['100', '010'], // 紅×綠→黑
+      ['100', '100'],
+      ['010', '111'],
+      ['001', '000']
+    ];
+    must.forEach(([s, p]) => {
+      const seen = andBits(s, p);
+      items.push({
+        type: 2,
+        sourceBits: s,
+        paperBits: p,
+        answerBits: seen,
+        why: `${NAMES[s]}光 × ${NAMES[p]}紙 → 共同留下 ${NAMES[seen] === '黑' ? '沒有色光（黑／看不見）' : NAMES[seen]} → 說「${NAMES[seen] === '黑' ? '黑' : NAMES[seen]}」。`
+      });
+    });
+    while (items.length < ROUND) {
+      const s = pick(sources);
+      const p = pick(papers);
+      const seen = andBits(s, p);
+      items.push({
+        type: 2,
+        sourceBits: s,
+        paperBits: p,
+        answerBits: seen,
+        why: `${NAMES[s]}光 × ${NAMES[p]}紙 → 共同留下 ${NAMES[seen] === '黑' ? '沒有色光（黑／看不見）' : NAMES[seen]} → 說「${NAMES[seen] === '黑' ? '黑' : NAMES[seen]}」。`
+      });
+    }
+    return shuffle(items).slice(0, ROUND);
+  }
+
+  function stopCountdown() {
+    if (countTimer) {
+      clearInterval(countTimer);
+      countTimer = null;
+    }
+    countdownEl.textContent = '';
+    countdownEl.setAttribute('aria-hidden', 'true');
+  }
+
+  function startCountdown() {
+    stopCountdown();
+    if (!countdownOn.checked) return;
+    countLeft = COUNT_SEC;
+    countdownEl.setAttribute('aria-hidden', 'false');
+    countdownEl.textContent = String(countLeft);
+    countTimer = setInterval(() => {
+      countLeft -= 1;
+      if (countLeft <= 0) {
+        stopCountdown();
+        countdownEl.textContent = '！';
+        countdownEl.setAttribute('aria-hidden', 'false');
+        return;
+      }
+      countdownEl.textContent = String(countLeft);
+    }, 1000);
+  }
+
+  function swatch(bits) {
+    const span = document.createElement('span');
+    span.className = 'swatch';
+    span.style.background = CSS[bits] || '#888';
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  }
+
+  function renderStimulus(q) {
+    stimulus.replaceChildren();
+    if (!q) {
+      prompt.textContent = '準備好了再按「下一題」。';
+      return;
+    }
+    if (q.type === 1) {
+      const word = document.createElement('div');
+      word.className = 'stimulus-word';
+      word.textContent = NAMES[q.wordBits];
+      word.style.color = CSS[q.inkBits];
+      stimulus.appendChild(word);
+      prompt.textContent = '口頭說：字的「顏色」（色光），不要念字！';
+    } else {
+      const pair = document.createElement('div');
+      pair.className = 'pair';
+      const mk = (kicker, bits, suffix) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const k = document.createElement('span');
+        k.className = 'k';
+        k.textContent = kicker;
+        const v = document.createElement('div');
+        v.className = 'v';
+        v.appendChild(swatch(bits));
+        const t = document.createElement('span');
+        t.textContent = NAMES[bits] + suffix;
+        v.appendChild(t);
+        chip.appendChild(k);
+        chip.appendChild(v);
+        return chip;
+      };
+      pair.appendChild(mk('光源', q.sourceBits, '光'));
+      pair.appendChild(mk('色紙', q.paperBits, '紙'));
+      stimulus.appendChild(pair);
+      prompt.textContent = '口頭說：看起來是什麼顏色？（紅／綠／藍／黑…）';
+    }
+  }
+
+  function answerLabel(bits) {
+    return bits === '000' ? '黑（看不見）' : NAMES[bits];
+  }
+
+  function showIdleAnswer(msg) {
+    answerText.textContent = msg;
+    live.textContent = '';
+  }
+
+  function updateMeta() {
+    const n = index < 0 ? 0 : index + 1;
+    meta.textContent = `關卡 ${levelEl.value}｜題 ${n}／${ROUND}`;
+  }
+
+  function syncAdvVisibility() {
+    const show = levelEl.value === '2';
+    advWrap.hidden = !show;
+  }
+
+  function buildDeck() {
+    stopCountdown();
+    index = -1;
+    revealed = false;
+    deck = levelEl.value === '1' ? makeStage1() : makeStage2(advanced.checked);
+    stimulus.replaceChildren();
+    prompt.textContent = '按「下一題」開始這一輪。';
+    updateMeta();
+    showIdleAnswer('新的一輪已準備好。學生先口頭說，再按「顯示答案」。');
+    revealBtn.disabled = true;
+  }
+
+  function goNext() {
+    stopCountdown();
+    if (index >= ROUND - 1) {
+      index = ROUND - 1;
+      showIdleAnswer(`本關 ${ROUND} 題結束。可按「重來本關」再抽一輪，或切換關卡。`);
+      live.textContent = '本關結束';
+      revealBtn.disabled = true;
+      countdownEl.textContent = '';
+      return;
+    }
+    index += 1;
+    revealed = false;
+    const q = deck[index];
+    renderStimulus(q);
+    updateMeta();
+    showIdleAnswer('搶答中…（先不要看答案）');
+    live.textContent = `第 ${index + 1} 題`;
+    revealBtn.disabled = false;
+    startCountdown();
+  }
+
+  function reveal() {
+    if (index < 0 || index >= deck.length) return;
+    stopCountdown();
+    countdownEl.textContent = '';
+    revealed = true;
+    const q = deck[index];
+    const label = answerLabel(q.answerBits);
+    answerText.innerHTML = `<strong>答案：${label}</strong><div class="why">${q.why}</div>`;
+    live.textContent = `答案 ${label}`;
+  }
+
+  levelEl.addEventListener('change', () => {
+    syncAdvVisibility();
+    buildDeck();
+  });
+  advanced.addEventListener('change', () => {
+    if (levelEl.value === '2') buildDeck();
+  });
+  countdownOn.addEventListener('change', () => {
+    if (!countdownOn.checked) stopCountdown();
+  });
+  nextBtn.addEventListener('click', goNext);
+  revealBtn.addEventListener('click', reveal);
+  reshuffleBtn.addEventListener('click', buildDeck);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) {
+      if (e.target.tagName === 'BUTTON') return;
+      // allow shortcuts unless typing in select is open — still ok for space on body
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      goNext();
+    } else if (e.key === 'a' || e.key === 'A') {
+      e.preventDefault();
+      reveal();
+    }
+  });
+
+  syncAdvVisibility();
+  buildDeck();
+})();
+</script>
+<script src="embed-resize.js"></script>
+</body>
+</html>
