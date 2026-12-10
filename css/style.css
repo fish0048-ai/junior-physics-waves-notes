@@ -1969,6 +1969,11 @@ svg.math-graph text {
   object-fit: contain;
   display: block;
 }
+/* 作者樣式的 display 會蓋掉 UA [hidden]；與 sheet-photos.js 的 hidden 切換對齊 */
+.lab-sheet-tight .sheet-photo-preview[hidden],
+.lab-sheet-tight .sheet-photo-placeholder[hidden] {
+  display: none !important;
+}
 .lab-sheet-tight .sheet-photo-placeholder {
   position: absolute;
   inset: 0;
