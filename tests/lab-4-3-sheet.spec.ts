@@ -188,7 +188,11 @@ test.describe("4-3 實驗學習單", { tag: "@lecture" }, () => {
       await expect(page.locator(".sheet-members")).toBeVisible();
       await expect(page.locator("#p-d")).toBeVisible();
       await expect(page.locator("#p-a .diagram")).toBeVisible();
-      await expect(page.locator(".sheet-result-grid")).toBeVisible();
+      // 頁面刻意有兩組結果格（凸透鏡／凹透鏡）；不可用單一 .sheet-result-grid（strict mode）
+      const resultGrids = page.locator(".sheet-result-grid");
+      await expect(resultGrids).toHaveCount(2);
+      await expect(page.getByLabel("凸透鏡成像結果")).toBeVisible();
+      await expect(page.getByLabel("凹透鏡成像結果")).toBeVisible();
       const shot = await page.screenshot({ fullPage: true });
       await testInfo.attach(`rwd-${vp.name}.png`, { body: shot, contentType: "image/png" });
       fs.writeFileSync(path.join(ensureArtifactDir(testInfo), `rwd-${vp.name}.png`), shot);
