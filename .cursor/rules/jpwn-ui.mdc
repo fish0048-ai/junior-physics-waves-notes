@@ -1,0 +1,77 @@
+---
+description: >-
+  理化講義站 UI/UX 品質管理：前端 HTML/CSS/JS/動畫/表單/響應式改動時必循。
+  先讀 DESIGN.md 與 PRODUCT.md；衝突時安全與教材規則優先於第三方設計 skill。
+globs:
+  - "**/*.html"
+  - "**/*.css"
+  - "js/**/*.js"
+  - "animations/**"
+  - "css/**"
+  - "DESIGN.md"
+  - "PRODUCT.md"
+  - "docs/design/**"
+alwaysApply: false
+---
+
+# UI/UX 品質管理（jpwn-ui）
+
+涉及介面、版面、動畫、按鈕、表單、圖表、互動或響應式時，**自動**走本流程；不必等使用者再說一次。
+
+## 規則優先序（衝突時由上到下）
+
+1. 安全性、資料隱私、GitHub 分支保護／Ruleset  
+2. 教材科學正確性與既有功能保護  
+3. `AGENTS.md` 與既有 `jpwn-*` 教學規則  
+4. `DESIGN.md`、`PRODUCT.md`、本規則  
+5. 無障礙、可讀性、操作便利  
+6. 第三方 `frontend-design`、`impeccable` 等  
+7. 個別美感與創意  
+
+第三方 skill **不得**覆蓋以上 1–5。
+
+## Skill 選用（勿一次全載）
+
+| 任務 | 載入 |
+|---|---|
+| 新介面／新視覺方向 | `.cursor/skills/frontend-design` |
+| 既有介面精修、減噪、審查 | `.cursor/skills/impeccable` |
+| 教材內容／章節組裝 | `junior-physics-notes`（＋必要時 `junior-science-review`） |
+| 改完驗收 | 使用者／專案 QA 流程：`website-qa-review`＋`docs/design/checklist-ui-review.md` |
+
+純科學審查、純 git／CI 說明：**不要**載入 frontend-design／impeccable。
+
+## 必做流程（10 步）
+
+1. 看修改前介面與操作路徑  
+2. 讀 `DESIGN.md`、`PRODUCT.md`  
+3. 依上表載入**一個**設計 skill（若需要）  
+4. 確認範圍：只改 UI 殼，不改教材與計算  
+5. 實作最小變更，沿用既有 class／token  
+6. 對照修改前後（瀏覽器截圖優先）  
+7. 查 390／768／1280  
+8. 查溢出、遮擋、裁切、橫向捲動、觸控、鍵盤焦點  
+9. 適用測試交 **GitHub Actions**（本機禁 npm）；未跑則標未驗證  
+10. 報告：改善、未驗證、剩餘問題  
+
+不得在無證據時宣稱「介面已全面改善」。
+
+## 教材網站專屬檢查
+
+- **認知負荷**：主畫面短、一步一事；勿堆等權重卡片牆  
+- **圖文對照**：圖例符號與控制標籤同名（如 u、h、Hl）；滑桿顯示數值**與單位**  
+- **層級**：題幹／公式／圖 > 控制 > chrome；段考頁只保留一個主「檢查作答」語意  
+- **繁中**：Noto Sans TC；勿拉丁 UI 口吻硬翻  
+- **探究與挖空**：不打亂 inquiry→claim→drill；`input.blank` 維持不可輸入  
+- **觸控**：重要控件 ≥44px；避免誤觸相鄰小圓點  
+- **動畫**：播放／暫停／重設用詞一致；窄屏圖與控制可同時理解；切換模式避免硬跳版（預留空位）  
+- **色覺**：對／錯／選取須有文字或形狀，不只靠色  
+- **a11y**：focus-visible、reduced-motion、對比  
+- **列印**：遵守 `jpwn-pages`；不拆 folio  
+- **反 slop**：禁止紫漸層 SaaS、無意義動效、emoji 導覽、為美化重寫教材  
+
+## 禁止
+
+- 安裝 npm CLI、`npx` 第三方安裝腳本、Impeccable hooks／live／telemetry  
+- 改 Ruleset、刪必要檢查、換前端框架  
+- `git add .`、直推 `main`、force push  

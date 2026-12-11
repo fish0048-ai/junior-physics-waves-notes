@@ -20,7 +20,23 @@
 12. `.cursor/skills/junior-physics-notes/pages.md` — PDF 頁碼（固定頁底）
 13. `docs/teacher/N-x.md` — 該節教師備課與**關鍵提問**（不上學生講義）
 
+## 介面／前端改動（自動）
+
+凡改 HTML、CSS、JS 介面、動畫、按鈕、表單、圖表、互動或響應式：
+
+1. 先讀 `DESIGN.md`、`PRODUCT.md`
+2. 遵循 `.cursor/rules/jpwn-ui.mdc`（編輯符合 globs 的檔案時應自動附上）
+3. **擇一**設計 skill：新介面 → `.cursor/skills/frontend-design`；既有精修 → `.cursor/skills/impeccable`（已裁切，禁止跑其 scripts／hooks／live／telemetry）
+4. 教材組裝仍用 `junior-physics-notes`；科學審查用 `junior-science-review`
+5. 驗收用 `.cursor/skills/website-qa-review-jpwn`＋`docs/design/checklist-ui-review.md`（**不要**依賴不存在的 `web-design-guidelines`）
+6. 驗證走 GitHub Actions；本機禁止 npm。回報已測／未測／無法測
+
+細節與來源：`docs/design/README.md`、`docs/design/sources.md`。
+
+規則優先序：安全與分支保護 → 教材與既有功能 → 本檔與 `jpwn-*` → DESIGN／PRODUCT／jpwn-ui → 無障礙 → 第三方設計 skill → 個人美感。
+
 規則（Cursor 會依檔案自動套用）：`.cursor/rules/jpwn-*.mdc`  
 - **教學核心**：`jpwn-pedagogy.mdc`（alwaysApply）  
 - **分工**：`jpwn-workflow.mdc`（人工交原料／AI 組站上線）  
+- **介面品質**：`jpwn-ui.mdc`（html／css／js／animations 等 globs）  
 **GitHub**：每次改完依 `jpwn-github.mdc` 在功能分支 commit、開 PR，必要檢查通過後合併（繁中 `<type>: <主旨>`）。`main` 受 Ruleset 保護，不可直推。
