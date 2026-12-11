@@ -46,9 +46,35 @@
     details p { margin: 6px 0; }
     .note { font-size: 13px; color: #526c7d; }
     .control.is-hidden { display: none; }
+    /* 牆面模式保留光源高度槽位，避免切換地面模式時整塊圖下跳 */
+    #lamp-height-wrap.is-slot-reserved {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .control .sym {
+      font-style: italic;
+      font-weight: 700;
+      color: #0e7490;
+      margin-right: 0.25em;
+    }
+    .control .sym sub { font-size: 0.75em; font-style: normal; }
+    @media (max-width: 640px) {
+      main { padding: 12px 14px 16px; }
+      h1 { margin-bottom: 4px; }
+      main > p:first-of-type { margin-bottom: 8px; }
+      .drag-hint { margin: 0 0 10px; font-size: 13px; }
+      .presets { margin: 10px 0 0; }
+      .controls { margin: 12px 0 8px; }
+      svg#scene {
+        height: min(36vh, 300px);
+        min-height: 220px;
+      }
+    }
     @media (max-width: 480px) {
-      main { padding: 14px; }
-      svg#scene { height: 440px; }
+      main { padding: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
     }
   </style>
   <link rel="stylesheet" href="embed.css">
@@ -71,33 +97,33 @@
     <span class="key" style="background:#1e293b;color:#f8fafc">影子</span>
     <span class="key">虛線＝相似三角形</span>
   </p>
+  <div class="visual">
+    <svg id="scene" role="img" aria-label="點光源、物體與影子相似三角形示意"></svg>
+    <div class="readout" id="result"></div>
+  </div>
+  <div class="controls">
+    <div class="control">
+      <label for="u"><span class="sym" aria-hidden="true">u</span>光源→物體 <output id="u-out"></output></label>
+      <input id="u" type="range" min="60" max="220" step="5" value="100">
+    </div>
+    <div class="control">
+      <label for="v"><span class="sym" aria-hidden="true">v</span>光源→牆面／屏 <output id="v-out"></output></label>
+      <input id="v" type="range" min="120" max="360" step="5" value="200">
+    </div>
+    <div class="control">
+      <label for="h"><span class="sym" aria-hidden="true">h</span>物體高度 <output id="h-out"></output></label>
+      <input id="h" type="range" min="120" max="200" step="5" value="180">
+    </div>
+    <div class="control is-slot-reserved" id="lamp-height-wrap">
+      <label for="lampH"><span class="sym" aria-hidden="true">H<sub>l</sub></span>光源高度 <output id="lampH-out"></output></label>
+      <input id="lampH" type="range" min="160" max="320" step="5" value="240" disabled aria-hidden="true">
+    </div>
+  </div>
   <div class="presets">
     <button type="button" class="primary" id="preset-quiz">小華例題（100＋100 cm）</button>
     <button type="button" id="preset-lamp">靠近光源（影變大）</button>
     <button type="button" id="preset-wall">靠近牆面（影變小）</button>
     <button type="button" id="preset-ground-long">地面：傍晚長影</button>
-  </div>
-  <div class="controls">
-    <div class="control">
-      <label for="u">光源→物體 <output id="u-out"></output></label>
-      <input id="u" type="range" min="60" max="220" step="5" value="100">
-    </div>
-    <div class="control">
-      <label for="v">光源→牆面 <output id="v-out"></output></label>
-      <input id="v" type="range" min="120" max="360" step="5" value="200">
-    </div>
-    <div class="control">
-      <label for="h">物體高度 <output id="h-out"></output></label>
-      <input id="h" type="range" min="120" max="200" step="5" value="180">
-    </div>
-    <div class="control is-hidden" id="lamp-height-wrap">
-      <label for="lampH">光源高度 <output id="lampH-out"></output></label>
-      <input id="lampH" type="range" min="160" max="320" step="5" value="240">
-    </div>
-  </div>
-  <div class="visual">
-    <svg id="scene" role="img" aria-label="點光源、物體與影子相似三角形示意"></svg>
-    <div class="readout" id="result"></div>
   </div>
   <div class="question">
     <b>先想一想：</b>物體往牆面移動，影高會變大還是變小？為什麼？
@@ -244,9 +270,12 @@
 
   function setMode(mode) {
     shadowMode = mode;
+    const onGround = mode === "ground";
     $("mode-wall").classList.toggle("mode-on", mode === "wall");
-    $("mode-ground").classList.toggle("mode-on", mode === "ground");
-    $("lamp-height-wrap").classList.toggle("is-hidden", mode !== "ground");
+    $("mode-ground").classList.toggle("mode-on", onGround);
+    $("lamp-height-wrap").classList.toggle("is-slot-reserved", !onGround);
+    $("lampH").disabled = !onGround;
+    $("lampH").setAttribute("aria-hidden", onGround ? "false" : "true");
     draw();
   }
 
