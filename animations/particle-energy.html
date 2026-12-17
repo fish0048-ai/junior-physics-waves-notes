@@ -11,21 +11,21 @@ body{margin:0;background:#f6f8fa;color:#193247;font:16px/1.65 system-ui,"Microso
 main{max-width:980px;margin:auto;padding:24px}
 h1{font-size:clamp(22px,4vw,30px);line-height:1.35;margin:6px 0 8px}
 small{color:#547082}
+.story{margin:0 0 10px;padding:12px 14px;background:#e0f2fe;border-radius:12px;font-size:18px;font-weight:700}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-button,input{font:inherit}
-button{min-height:44px;padding:8px 12px;border:1px solid #afc4d0;border-radius:8px;background:#fff;color:#193247}
+button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #afc4d0;border-radius:8px;background:#fff;color:#193247}
 button.primary{background:#076b87;color:#fff;border-color:#076b87}
 button[aria-pressed="true"]{border-color:#076b87;background:#e0f2fe}
 button:focus-visible,input:focus-visible{outline:3px solid #e5a12a;outline-offset:3px}
-input[type=range]{min-height:44px;width:min(100%,280px);accent-color:#087fa4}
-canvas{width:100%;height:320px;background:#fff;border:1px solid #dbe7ed;border-radius:16px;display:block}
+input[type=range]{min-height:44px;width:min(100%,240px);accent-color:#087fa4}
+canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-radius:16px;display:block}
 .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
 .readout div{background:#edf5f8;border-radius:8px;padding:8px}
 .meter{height:10px;background:#dbe7ed;border-radius:99px;overflow:hidden;margin-top:4px}
 .meter span{display:block;height:100%}
 .question{margin-top:12px;padding:12px;background:#eaf3f7;border-left:4px solid #087fa4;border-radius:7px}
 .note{font-size:13px;color:#526c7d}
-@media(max-width:480px){main{padding:14px}canvas{height:260px}}
+@media(max-width:480px){main{padding:14px}canvas{height:420px}.story{font-size:16px}}
 </style>
 </head>
 <body>
@@ -33,152 +33,154 @@ canvas{width:100%;height:320px;background:#fff;border:1px solid #dbe7ed;border-r
 <main>
   <small>國中理化 · 5-3 粒子與能量</small>
   <h1>粒子在做什麼？</h1>
-  <p>這是概念示意，不是精確的分子動力學。粒子大小與數量不會因加熱而改變。</p>
-  <div class="question"><b>先想一想：</b>受熱膨脹是粒子變大，還是平均間距變大？固態粒子會完全靜止嗎？冰熔化時溫度不變，能量主要用在哪？</div>
+  <p id="story" class="story">三格同時看：固態在位子上抖、液態會滑開、氣態跑得很散。粒子大小都一樣。</p>
+  <div class="controls">
+    <button type="button" id="mode-solid" aria-pressed="true">看固態</button>
+    <button type="button" id="mode-liquid" aria-pressed="false">看液態</button>
+    <button type="button" id="mode-gas" aria-pressed="false">看氣態</button>
+    <button type="button" id="play" class="primary">播放</button>
+    <button type="button" id="reset">重設</button>
+  </div>
   <div class="controls">
     <button type="button" id="heat">加熱</button>
     <button type="button" id="cool">冷卻</button>
-    <button type="button" id="play" class="primary">播放</button>
-    <button type="button" id="reset">重設</button>
     <label>溫度 <input id="temp" type="range" min="-20" max="120" value="-20"></label>
     <span id="temp-out">−20°C</span>
-  </div>
-  <div class="controls">
-    <button type="button" id="mode-solid" aria-pressed="true">固態</button>
-    <button type="button" id="mode-liquid" aria-pressed="false">液態</button>
-    <button type="button" id="mode-gas" aria-pressed="false">氣態</button>
-    <label><input id="follow" type="checkbox"> 跟上熱能分配模擬器</label>
+    <label><input id="follow" type="checkbox"> 跟上熱能分配</label>
     <span id="status" role="status">已暫停</span>
   </div>
-  <canvas id="view" width="900" height="480" aria-label="粒子運動示意"></canvas>
+  <canvas id="view" width="960" height="520" aria-label="固態、液態、氣態粒子並排"></canvas>
   <div class="readout">
-    <div>粒子數<strong id="count">28</strong></div>
-    <div>粒子半徑<strong id="radius">相同</strong></div>
-    <div>運動快慢<strong id="speed">低</strong><div class="meter"><span id="speed-bar" style="width:20%;background:#087fa4"></span></div></div>
-    <div>平均間距<strong id="gap">較緊</strong><div class="meter"><span id="gap-bar" style="width:35%;background:#0f766e"></span></div></div>
-    <div>平均動能<strong id="ke">平穩</strong><div class="meter"><span id="ke-bar" style="width:20%;background:#c2410c"></span></div></div>
-    <div>粒子間位能<strong id="pe">較低</strong><div class="meter"><span id="pe-bar" style="width:15%;background:#7c3aed"></span></div></div>
+    <div>這一格粒子數<strong id="count">28</strong></div>
+    <div>粒子大小<strong id="radius">相同</strong></div>
+    <div>運動快慢<strong id="speed">較慢</strong><div class="meter"><span id="speed-bar" style="width:20%;background:#087fa4"></span></div></div>
+    <div>平均間距<strong id="gap">固態在位子附近</strong><div class="meter"><span id="gap-bar" style="width:40%;background:#0f766e"></span></div></div>
+    <div>平均動能<strong id="ke">隨熱運動改變</strong><div class="meter"><span id="ke-bar" style="width:20%;background:#c2410c"></span></div></div>
+    <div>用來拉開粒子的能量<strong id="pe">較少</strong><div class="meter"><span id="pe-bar" style="width:15%;background:#7c3aed"></span></div></div>
   </div>
   <details class="question"><summary>做完再看解釋</summary>
-    <p>固態粒子在位子附近振動，不是完全靜止。液態粒子靠得很近但會滑動。氣態粒子在容器裡自由運動、碰到壁會反彈。升溫時平均動能增加；熔化或沸騰的平台上，平均動能大致不變，吸收的能量主要改變粒子間位能。若畫的是水，冰的結構比較鬆，所以固態間距可以比液態大，這不是所有物質都一樣。</p>
+    <p>固態粒子沒有停死，只是在位子附近振動。液態仍然靠得近，但會交換位置。氣態間距大、碰到壁就反彈。熔化或沸騰時溫度可以停住，因為多吸收的能量主要用來改變粒子怎麼排，不是讓它們平均跑得更快。若是水，冰的骨架比較鬆，所以固態不一定比液態更密。</p>
   </details>
-  <p class="note">粒子動畫屬概念示意模型。容器可隨物態略為變大，用來表示可自由膨脹；這不是固定體積的密閉鋼瓶。相變時粒子不會分解，也不會憑空出現或消失。</p>
+  <p class="note">並排比較的做法參考 PhET「物質三態」：同一種粒子、三種排法同時看。這是概念示意，不是精確分子模擬。粒子不會因加熱變大或變多。</p>
 </main>
 <script src="embed-resize.js"></script>
 <script>
 (function () {
   "use strict";
-  var N = 28;
-  var R = 7;
-  var mode = "solid";
-  var temp = -20;
-  var running = false;
-  var raf = 0;
+  var N = 28, R = 8, mode = "solid", temp = -20, running = false, raf = 0, phaseHold = false;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var follow = false;
-  var phaseHold = false;
   var canvas = document.getElementById("view");
   var ctx = canvas.getContext("2d");
   var parts = [];
   function $(id) { return document.getElementById(id); }
   function layout() {
     parts = [];
-    var cols = mode === "gas" ? 7 : 7;
-    var rows = 4;
-    var gap = mode === "gas" ? 78 : mode === "solid" ? 36 : 30;
-    var ox = mode === "gas" ? 70 : 150;
-    var oy = mode === "gas" ? 50 : 90;
-    var i = 0;
-    for (var y = 0; y < rows; y++) {
-      for (var x = 0; x < cols; x++) {
-        if (i >= N) break;
-        parts.push({
-          hx: ox + x * gap + (mode === "solid" && y % 2 ? gap * 0.15 : 0),
-          hy: oy + y * gap,
-          x: ox + x * gap,
-          y: oy + y * gap,
-          vx: (Math.random() - 0.5) * (mode === "gas" ? 2.2 : 0.6),
-          vy: (Math.random() - 0.5) * (mode === "gas" ? 2.2 : 0.6)
-        });
-        i++;
-      }
+    for (var i = 0; i < N; i++) {
+      parts.push({ vx: (Math.random() - 0.5), vy: (Math.random() - 0.5) });
     }
+  }
+  function story() {
+    var text = "三格同時看。現在聚焦：";
+    if (mode === "melt") text += "正在熔化，溫度停住，粒子沒有變大。";
+    else if (mode === "boil") text += "正在沸騰，溫度停住，能量用來把粒子拉開。";
+    else if (mode === "solid") text += "固態。粒子在固定位子附近抖動。";
+    else if (mode === "liquid") text += "液態。粒子靠得很近，但會滑來滑去。";
+    else text += "氣態。粒子散開，在容器裡來回碰壁。";
+    $("story").textContent = text;
   }
   function setMode(next) {
     mode = next;
     phaseHold = next === "melt" || next === "boil";
+    var shown = next === "melt" ? "solid" : next === "boil" ? "gas" : next;
     ["solid", "liquid", "gas"].forEach(function (name) {
-      var btn = $("mode-" + name);
-      if (btn) btn.setAttribute("aria-pressed", String(name === (next === "melt" ? "solid" : next === "boil" ? "liquid" : next)));
+      $("mode-" + name).setAttribute("aria-pressed", String(name === shown));
     });
     layout();
+    story();
     paint(0);
   }
+  function cell(kind, box, time, active) {
+    ctx.save();
+    ctx.fillStyle = active ? "#f0f9ff" : "#f8fafc";
+    ctx.strokeStyle = active ? "#0369a1" : "#cbd5e1";
+    ctx.lineWidth = active ? 4 : 2;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.strokeRect(box.x, box.y, box.w, box.h);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 18px sans-serif";
+    ctx.fillText(box.title, box.x + 12, box.y + 26);
+    ctx.font = "14px sans-serif";
+    ctx.fillStyle = "#334155";
+    ctx.fillText(box.caption, box.x + 12, box.y + 48);
+    var inner = { x: box.x + 16, y: box.y + 64, w: box.w - 32, h: box.h - 80 };
+    ctx.strokeStyle = "#64748b";
+    ctx.strokeRect(inner.x, inner.y, inner.w, inner.h);
+    var cols = kind === "gas" ? 4 : 7;
+    var rows = kind === "gas" ? 3 : 4;
+    var gapX = inner.w / (cols + 0.2);
+    var gapY = inner.h / (rows + 0.4);
+    var i = 0;
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) {
+        if (i >= (kind === "gas" ? 12 : 28)) break;
+        var px = inner.x + gapX * (x + 0.6);
+        var py = inner.y + gapY * (y + 0.7);
+        if (running && !reduced) {
+          if (kind === "solid") {
+            px += Math.sin(time / 160 + i) * 4;
+            py += Math.cos(time / 180 + i) * 3;
+          } else if (kind === "liquid") {
+            px += Math.sin(time / 220 + i * 1.7) * 10;
+            py += Math.cos(time / 260 + i) * 8;
+          } else {
+            px = inner.x + 12 + ((time / 30 + i * 37) % (inner.w - 20));
+            py = inner.y + 12 + ((time / 24 + i * 19) % (inner.h - 20));
+          }
+        }
+        ctx.beginPath();
+        ctx.fillStyle = "#0369a1";
+        ctx.arc(px, py, R, 0, Math.PI * 2);
+        ctx.fill();
+        i++;
+      }
+    }
+    ctx.restore();
+  }
   function metrics() {
-    var speed = phaseHold ? 0.35 : mode === "gas" ? 0.55 + (temp - 100) / 200 : mode === "liquid" ? 0.25 + Math.max(0, temp) / 200 : 0.12 + (temp + 20) / 180;
-    speed = Math.max(0.08, Math.min(0.95, speed));
-    var gap = mode === "gas" || mode === "boil" ? 0.9 : mode === "solid" || mode === "melt" ? 0.48 : 0.32;
-    var ke = phaseHold ? 0.42 : speed;
-    var pe = mode === "gas" ? 0.9 : mode === "boil" ? 0.72 : mode === "liquid" ? 0.4 : mode === "melt" ? 0.28 : 0.12;
+    var speed = phaseHold ? 0.4 : mode === "gas" ? 0.85 : mode === "liquid" ? 0.5 : 0.22;
+    var gap = mode === "gas" || mode === "boil" ? 0.9 : mode === "liquid" ? 0.36 : 0.5;
+    var ke = phaseHold ? 0.4 : speed;
+    var pe = mode === "gas" || mode === "boil" ? 0.88 : mode === "liquid" || mode === "melt" ? 0.45 : 0.16;
     return { speed: speed, gap: gap, ke: ke, pe: pe };
   }
   function paint(time) {
-    var w = canvas.width;
-    var h = canvas.height;
+    var w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#f8fafc";
+    ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 3;
-    var box = mode === "gas" ? [24, 24, w - 48, h - 48] : [110, 60, w - 220, h - 100];
-    ctx.strokeRect(box[0], box[1], box[2], box[3]);
+    var col = (w - 24) / 3;
+    cell("solid", { x: 8, y: 8, w: col - 8, h: h - 16, title: "固態", caption: "在位子上振動" }, time, mode === "solid" || mode === "melt");
+    cell("liquid", { x: 8 + col, y: 8, w: col - 8, h: h - 16, title: "液態", caption: "靠近，但會滑動" }, time, mode === "liquid");
+    cell("gas", { x: 8 + col * 2, y: 8, w: col - 8, h: h - 16, title: "氣態", caption: "散開，碰到壁反彈" }, time, mode === "gas" || mode === "boil");
     var m = metrics();
-    parts.forEach(function (p, i) {
-      if (running && !reduced) {
-        if (mode === "solid" || mode === "melt") {
-          var amp = 3 + m.speed * 10;
-          p.x = p.hx + Math.sin(time / 180 + i) * amp;
-          p.y = p.hy + Math.cos(time / 210 + i * 0.7) * amp * 0.8;
-        } else {
-          var sp = mode === "gas" ? 1.6 + m.speed * 2.4 : 0.45 + m.speed;
-          p.x += p.vx * sp;
-          p.y += p.vy * sp;
-          if (p.x < box[0] + R || p.x > box[0] + box[2] - R) p.vx *= -1;
-          if (p.y < box[1] + R || p.y > box[1] + box[3] - R) p.vy *= -1;
-          p.x = Math.max(box[0] + R, Math.min(box[0] + box[2] - R, p.x));
-          p.y = Math.max(box[1] + R, Math.min(box[1] + box[3] - R, p.y));
-        }
-      }
-      ctx.beginPath();
-      ctx.fillStyle = mode === "gas" ? "#0284c7" : "#0369a1";
-      ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    $("speed").textContent = m.speed > 0.6 ? "較快" : m.speed > 0.3 ? "中等" : "較慢";
-    $("gap").textContent = m.gap > 0.7 ? "明顯較大" : m.gap > 0.4 ? "水的冰較鬆" : "液態較靠近";
-    $("ke").textContent = phaseHold ? "平台期間大致不變" : "隨熱運動改變";
-    $("pe").textContent = m.pe > 0.6 ? "拉開粒子較多" : "較低";
+    $("speed").textContent = m.speed > 0.7 ? "很快" : m.speed > 0.35 ? "會滑動" : "只在位子上抖";
+    $("gap").textContent = m.gap > 0.7 ? "拉得很開" : "仍然靠得近";
+    $("ke").textContent = phaseHold ? "平台時大致不變" : "溫度愈高，抖得愈厲害";
+    $("pe").textContent = m.pe > 0.7 ? "大部分用來拉開粒子" : "還不多";
     $("speed-bar").style.width = (m.speed * 100) + "%";
     $("gap-bar").style.width = (m.gap * 100) + "%";
     $("ke-bar").style.width = (m.ke * 100) + "%";
     $("pe-bar").style.width = (m.pe * 100) + "%";
     $("temp-out").textContent = temp.toFixed(0) + "°C";
     $("count").textContent = String(parts.length);
+    $("radius").textContent = "相同";
   }
   function loop(t) {
     if (!running) return;
     paint(t);
     raf = requestAnimationFrame(loop);
   }
-  function stopLoop() {
-    running = false;
-    cancelAnimationFrame(raf);
-    $("play").textContent = "播放";
-    $("status").textContent = "已暫停";
-    paint(0);
-  }
   $("heat").addEventListener("click", function () {
-    follow = false;
     $("follow").checked = false;
     temp = Math.min(120, temp + 20);
     $("temp").value = String(temp);
@@ -187,7 +189,6 @@ canvas{width:100%;height:320px;background:#fff;border:1px solid #dbe7ed;border-r
     else setMode("solid");
   });
   $("cool").addEventListener("click", function () {
-    follow = false;
     $("follow").checked = false;
     temp = Math.max(-20, temp - 20);
     $("temp").value = String(temp);
@@ -196,7 +197,6 @@ canvas{width:100%;height:320px;background:#fff;border:1px solid #dbe7ed;border-r
     else setMode("gas");
   });
   $("temp").addEventListener("input", function () {
-    follow = false;
     $("follow").checked = false;
     temp = Number($("temp").value);
     paint(0);
@@ -205,7 +205,13 @@ canvas{width:100%;height:320px;background:#fff;border:1px solid #dbe7ed;border-r
   $("mode-liquid").addEventListener("click", function () { setMode("liquid"); });
   $("mode-gas").addEventListener("click", function () { setMode("gas"); });
   $("play").addEventListener("click", function () {
-    if (running) { stopLoop(); return; }
+    if (running) {
+      running = false;
+      cancelAnimationFrame(raf);
+      $("play").textContent = "播放";
+      $("status").textContent = "已暫停";
+      return;
+    }
     running = true;
     $("play").textContent = "暫停";
     $("status").textContent = "播放中";
@@ -214,19 +220,15 @@ canvas{width:100%;height:320px;background:#fff;border:1px solid #dbe7ed;border-r
   $("reset").addEventListener("click", function () {
     temp = -20;
     $("temp").value = "-20";
-    follow = false;
     $("follow").checked = false;
+    running = false;
+    cancelAnimationFrame(raf);
+    $("play").textContent = "播放";
     setMode("solid");
-    if (!running) {
-      running = true;
-      $("play").textContent = "暫停";
-      raf = requestAnimationFrame(loop);
-    }
     $("status").textContent = "已重設";
   });
-  $("follow").addEventListener("change", function () { follow = $("follow").checked; });
   window.addEventListener("message", function (event) {
-    if (!follow) return;
+    if (!$("follow").checked) return;
     var data = event.data;
     if (!data || data.type !== "jpwn-thermal-sync") return;
     temp = data.T;
@@ -234,21 +236,20 @@ canvas{width:100%;height:320px;background:#fff;border:1px solid #dbe7ed;border-r
     if (data.ice > 0.01 && data.water > 0.01) setMode("melt");
     else if (data.steam > 0.01 && data.water > 0.01) setMode("boil");
     else if (data.steam > 0.01) setMode("gas");
-    else if (data.water > 0.01 && data.ice <= 0.01) setMode("liquid");
+    else if (data.water > 0.01) setMode("liquid");
     else setMode("solid");
-    phaseHold = (data.ice > 0.01 && data.water > 0.01) || (data.steam > 0.01 && data.water > 0.01);
-    $("status").textContent = "已跟上熱能分配";
-    paint(performance.now());
+    $("status").textContent = running ? "播放中" : "已跟上熱能分配";
   });
-  document.addEventListener("visibilitychange", function () { if (document.hidden && running) stopLoop(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && running) {
+      running = false;
+      cancelAnimationFrame(raf);
+      $("play").textContent = "播放";
+      $("status").textContent = "已暫停";
+    }
+  });
   window.addEventListener("pagehide", function () { cancelAnimationFrame(raf); running = false; });
-  if (reduced) {
-    running = false;
-    $("play").textContent = "播放";
-    $("status").textContent = "已暫停";
-  }
   setMode("solid");
-  if (running) raf = requestAnimationFrame(loop);
 })();
 </script>
 </body>

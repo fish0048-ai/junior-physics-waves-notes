@@ -11,21 +11,22 @@ body{margin:0;background:#f6f8fa;color:#193247;font:16px/1.65 system-ui,"Microso
 main{max-width:980px;margin:auto;padding:24px}
 small{color:#547082}
 h1{font-size:clamp(22px,4vw,30px);line-height:1.35;margin:6px 0 8px}
-p{margin:8px 0 14px}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+p{margin:8px 0 12px}
+.controls,.scenarios{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #afc4d0;border-radius:8px;background:#fff;color:#193247;cursor:pointer}
 button.primary{background:#076b87;color:#fff;border-color:#076b87}
 button:focus-visible{outline:3px solid #e5a12a;outline-offset:3px}
+.verdict{margin:8px 0;padding:12px 14px;border-radius:12px;font-size:20px;font-weight:700}
+.verdict.pass{background:#dcfce7;color:#14532d}
+.verdict.fail{background:#fee2e2;color:#991b1b}
 .visual{background:#fff;border:1px solid #dbe7ed;border-radius:16px;overflow:hidden}
-svg{display:block;width:100%;height:360px}
+svg{display:block;width:100%;height:420px}
 .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:12px;background:#edf5f8}
 .readout div{background:#fff;border-radius:8px;padding:8px 10px}
 .readout strong{display:block;font-variant-numeric:tabular-nums}
-#status{min-height:1.4em}
-.question{margin-top:14px;padding:14px;background:#eaf3f7;border-left:4px solid #087fa4;border-radius:7px}
+.question{margin-top:12px;padding:14px;background:#eaf3f7;border-left:4px solid #087fa4;border-radius:7px}
 .note{font-size:13px;color:#526c7d}
-@media(max-width:480px){main{padding:14px}svg{height:300px}}
-@media(prefers-reduced-motion:reduce){svg{scroll-behavior:auto}}
+@media(max-width:480px){main{padding:14px}svg{height:460px}.verdict{font-size:18px}}
 </style>
 </head>
 <body>
@@ -33,24 +34,21 @@ svg{display:block;width:100%;height:360px}
 <main>
   <small>國中理化 · 5-3 固體熱脹冷縮</small>
   <h1>金屬球還穿得過環嗎？</h1>
-  <p>先預測，再分別加熱或冷卻金屬球、金屬環，最後按「嘗試穿越」。能不能過去，只看球的直徑和環的內徑。</p>
-  <div class="question">
-    <b>操作前先想：</b>
-    <ul>
-      <li>只加熱金屬球，它還穿得過環嗎？</li>
-      <li>只加熱金屬環，中間的孔會變大、變小，還是不變？</li>
-      <li>相同材質一起升溫，原本穿得過的關係會變嗎？</li>
-    </ul>
+  <p>先選一種情況。左邊看球掉下去或卡住，右邊把間隙放大。數字是真實尺寸。</p>
+  <div class="scenarios" aria-label="四種情況">
+    <button type="button" id="case-room">1 常溫：看它掉下去</button>
+    <button type="button" id="case-ball">2 只加熱球</button>
+    <button type="button" id="case-ring">3 只加熱環</button>
+    <button type="button" id="case-both">4 球和環一起加熱</button>
   </div>
-  <div class="visual" id="stage">
-    <svg id="scene" role="img" aria-label="金屬球與金屬環實驗器材"></svg>
-  </div>
+  <p id="verdict" class="verdict pass">常溫：球比孔小，會掉下去</p>
+  <div class="visual"><svg id="scene" role="img" aria-label="金屬球與金屬環，以及放大後的直徑比較"></svg></div>
   <div class="readout" aria-live="polite">
     <div>金屬球溫度<strong id="ball-t">20°C</strong></div>
     <div>金屬環溫度<strong id="ring-t">20°C</strong></div>
     <div>球直徑<strong id="ball-d">20.000 mm</strong></div>
     <div>環內徑<strong id="hole-d">20.050 mm</strong></div>
-    <div>判定<strong id="fit">常溫可穿過</strong></div>
+    <div>判定<strong id="fit">可穿過</strong></div>
   </div>
   <div class="controls">
     <button type="button" id="heat-ball">加熱金屬球</button>
@@ -60,12 +58,12 @@ svg{display:block;width:100%;height:360px}
     <button type="button" id="try" class="primary">嘗試穿越</button>
     <button type="button" id="reset">恢復初始</button>
   </div>
-  <p id="status" role="status">可調整溫度後再嘗試穿越</p>
+  <p id="status" role="status">先按上面四種情況，或自己加熱後再嘗試穿越</p>
   <details class="question">
     <summary>做完再看解釋</summary>
-    <p>固體受熱時，粒子平均間距變大，粒子本身幾乎不變。金屬環整圈一起膨脹時，內孔也變大。球和環若是同一種金屬、升溫相同，兩者都乘上同一個膨脹倍數，原本穿得過就仍然穿得過。</p>
+    <p>受熱時是粒子平均間距變大，粒子本身沒有變大。環整圈一起脹，中間的孔也變大，像照片放大時中間的洞也變大。同一種金屬升溫相同，球和孔乘上同一個倍數，原本穿得過就仍然穿得過。</p>
   </details>
-  <p class="note">模型：鋼的線膨脹係數約 1.2×10<sup>−5</sup>／°C。常溫（20°C）球直徑 20.000 mm、環內徑 20.050 mm。畫面裡的脹縮經過放大，方便看見；判定只用真實尺寸。膨脹效果經放大呈現。</p>
+  <p class="note">做法參考課堂常見的球與環實驗，以及把尺寸變化放大、另附真實讀數的互動實驗。模型：鋼 α 約 1.2×10<sup>−5</sup>／°C。常溫球 20.000 mm、孔 20.050 mm。畫面間隙經過放大。膨脹效果經放大呈現。</p>
 </main>
 <script src="thermal-model.js"></script>
 <script src="embed-resize.js"></script>
@@ -73,91 +71,80 @@ svg{display:block;width:100%;height:360px}
 (function () {
   "use strict";
   var M = window.JPWNThermal;
-  var ballT = 20;
-  var ringT = 20;
-  var drop = 0;
-  var dropping = false;
-  var frame = 0;
+  var ballT = 20, ringT = 20, drop = 0, dropping = false, frame = 0;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var svg = document.getElementById("scene");
   var NS = "http://www.w3.org/2000/svg";
-
-  function el(tag, attrs) {
+  function el(tag, attrs, text) {
     var node = document.createElementNS(NS, tag);
-    Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    Object.keys(attrs).forEach(function (k) { node.setAttribute(k, String(attrs[k])); });
+    if (text) node.textContent = text;
     svg.appendChild(node);
     return node;
   }
-
-  function setText(id, text) { document.getElementById(id).textContent = text; }
-
   function fit() { return M.ringFit(ballT, ringT); }
-
+  function say(pass, gap) {
+    var verdict = document.getElementById("verdict");
+    verdict.className = "verdict " + (pass ? "pass" : "fail");
+    if (pass) {
+      verdict.textContent = "穿得過：球比孔小 " + gap.toFixed(3) + " mm";
+      document.getElementById("fit").textContent = "可穿過";
+    } else {
+      verdict.textContent = "卡住：球比孔大 " + Math.abs(gap).toFixed(3) + " mm";
+      document.getElementById("fit").textContent = "穿不過";
+    }
+  }
   function draw() {
-    var w = Math.max(280, svg.clientWidth || 640);
-    var h = svg.clientHeight || 360;
+    var w = Math.max(320, svg.clientWidth || 720);
+    var h = svg.clientHeight || 420;
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var f = fit();
-    var mag = 90;
-    var ballR = 36 + (f.ballD - 20) * mag;
-    var holeR = 42 + (f.holeD - 20.05) * mag;
-    var cx = w * 0.62;
+    var gap = f.holeD - f.ballD;
+    var mag = 280;
+    var ballR = 34 + (f.ballD - 20) * mag;
+    var holeR = 40 + (f.holeD - 20.05) * mag;
+    el("rect", { width: w, height: h, fill: "#f8fafc" });
+    el("text", { x: 16, y: 28, "font-size": 16, "font-weight": 700 }, "實驗：球會不會掉下去");
+    el("text", { x: w * 0.52, y: 28, "font-size": 16, "font-weight": 700 }, "放大看：球和孔誰比較大");
+    var cx = w * 0.28;
     var ringY = h * 0.62;
-    el("rect", { x: 0, y: 0, width: w, height: h, fill: "#f4f7f8" });
-    el("rect", { x: w * 0.18, y: h * 0.82, width: w * 0.7, height: 14, rx: 4, fill: "#8d99a6" });
-    el("rect", { x: w * 0.28, y: h * 0.28, width: 16, height: h * 0.54, rx: 4, fill: "#5c6b7a" });
-    el("rect", { x: w * 0.28, y: h * 0.24, width: w * 0.22, height: 14, rx: 4, fill: "#5c6b7a" });
-    var heat = Math.min(1, Math.max(0, (ballT - 20) / 220));
-    var ringHeat = Math.min(1, Math.max(0, (ringT - 20) / 220));
-    var defs = el("defs", {});
-    var grad = document.createElementNS(NS, "radialGradient");
-    grad.setAttribute("id", "ballg");
-    grad.setAttribute("cx", "35%");
-    grad.setAttribute("cy", "35%");
-    grad.setAttribute("r", "70%");
-    [["0%", heat > 0.35 ? "#ffe8c2" : "#f8fafc"], ["55%", heat > 0.35 ? "#e11d48" : "#9aa7b2"], ["100%", heat > 0.35 ? "#9f1239" : "#4b5563"]].forEach(function (pair) {
-      var stop = document.createElementNS(NS, "stop");
-      stop.setAttribute("offset", pair[0]);
-      stop.setAttribute("stop-color", pair[1]);
-      grad.appendChild(stop);
-    });
-    defs.appendChild(grad);
-    el("ellipse", {
-      cx: cx, cy: ringY, rx: holeR + 18, ry: (holeR + 18) * 0.42,
-      fill: ringHeat > 0.2 ? "#f4c7a4" : "#c5ced6",
-      stroke: "#4b5563", "stroke-width": 10
-    });
-    el("ellipse", {
-      cx: cx, cy: ringY, rx: holeR, ry: holeR * 0.42,
-      fill: "#dbe4ea", stroke: "#6b7280", "stroke-width": 2
-    });
-    var by = dropping ? (h * 0.18 + drop * (ringY - h * 0.18)) : h * 0.34;
-    var passed = dropping && drop > 0.92 && f.pass;
-    if (passed) by = ringY + 36;
-    if (dropping && drop > 0.72 && !f.pass) by = ringY - holeR * 0.5 - ballR * 0.15;
-    el("line", { x1: w * 0.39, y1: h * 0.31, x2: cx, y2: by - ballR, stroke: "#374151", "stroke-width": 6 });
-    el("circle", { cx: cx, cy: by, r: ballR, fill: "url(#ballg)", stroke: "#1f2937", "stroke-width": 2 });
-    setText("ball-t", ballT.toFixed(0) + "°C");
-    setText("ring-t", ringT.toFixed(0) + "°C");
-    setText("ball-d", f.ballD.toFixed(3) + " mm");
-    setText("hole-d", f.holeD.toFixed(3) + " mm");
-    setText("fit", f.pass ? "直徑小於內徑，可穿過" : "直徑大於內徑，穿不過");
-    svg.setAttribute("aria-label", "球 " + f.ballD.toFixed(3) + " mm，環內徑 " + f.holeD.toFixed(3) + " mm，" + (f.pass ? "可穿過" : "穿不過"));
+    el("rect", { x: 36, y: h - 36, width: w * 0.4, height: 12, rx: 4, fill: "#94a3b8" });
+    el("rect", { x: cx - 70, y: h * 0.22, width: 14, height: h * 0.62, rx: 3, fill: "#475569" });
+    var ringHeat = Math.min(1, (ringT - 20) / 200);
+    el("ellipse", { cx: cx + 20, cy: ringY, rx: holeR + 16, ry: (holeR + 16) * 0.38, fill: ringHeat > 0.25 ? "#fdba74" : "#cbd5e1", stroke: "#334155", "stroke-width": 8 });
+    el("ellipse", { cx: cx + 20, cy: ringY, rx: Math.max(8, holeR), ry: Math.max(6, holeR * 0.38), fill: "#e2e8f0" });
+    var by = h * 0.36;
+    if (dropping) by = h * 0.2 + drop * (ringY - h * 0.2);
+    if (dropping && drop > 0.7 && !f.pass) by = ringY - holeR * 0.35 - 8;
+    if (dropping && drop > 0.92 && f.pass) by = ringY + 28;
+    var heat = Math.min(1, (ballT - 20) / 200);
+    el("circle", { cx: cx + 20, cy: by, r: Math.max(12, ballR * 0.55), fill: heat > 0.3 ? "#e11d48" : "#64748b", stroke: "#0f172a", "stroke-width": 2 });
+    el("text", { x: cx + 20, y: h - 14, "text-anchor": "middle", "font-size": 13 }, dropping ? (f.pass ? "掉下去了" : "停在環上") : "按嘗試穿越");
+    var zx = w * 0.74;
+    var zy = h * 0.55;
+    el("circle", { cx: zx, cy: zy, r: holeR, fill: "none", stroke: "#0369a1", "stroke-width": 10 });
+    el("circle", { cx: zx, cy: zy, r: Math.max(8, ballR * 0.72), fill: heat > 0.3 ? "#fb7185" : "#94a3b8", opacity: 0.9 });
+    el("text", { x: zx, y: 58, "text-anchor": "middle", "font-size": 14 }, "藍圈＝孔　灰／紅圓＝球");
+    el("text", { x: zx, y: h - 28, "text-anchor": "middle", "font-size": 14, fill: gap >= 0 ? "#166534" : "#991b1b" }, (gap >= 0 ? "孔比較大 " : "球比較大 ") + Math.abs(gap).toFixed(3) + " mm");
+    document.getElementById("ball-t").textContent = ballT.toFixed(0) + "°C";
+    document.getElementById("ring-t").textContent = ringT.toFixed(0) + "°C";
+    document.getElementById("ball-d").textContent = f.ballD.toFixed(3) + " mm";
+    document.getElementById("hole-d").textContent = f.holeD.toFixed(3) + " mm";
+    say(f.pass, gap);
+    svg.setAttribute("aria-label", (f.pass ? "可穿過" : "穿不過") + "，球 " + f.ballD.toFixed(3) + " 毫米，孔 " + f.holeD.toFixed(3) + " 毫米");
   }
-
+  function stopAnim() { if (frame) cancelAnimationFrame(frame); dropping = false; drop = 0; }
   function nudge(which, delta) {
-    dropping = false;
-    drop = 0;
+    stopAnim();
     if (which === "ball") ballT = Math.min(280, Math.max(20, ballT + delta));
     else ringT = Math.min(280, Math.max(20, ringT + delta));
-    document.getElementById("status").textContent = "已調整溫度。膨脹效果經放大呈現，判定用真實尺寸。";
+    document.getElementById("status").textContent = "溫度已改。膨脹效果經放大呈現，判定用真實尺寸。";
     draw();
   }
-
   function tick() {
     if (!dropping) return;
-    drop += 0.02;
+    drop += 0.025;
     draw();
     if (drop >= 1) {
       dropping = false;
@@ -167,37 +154,36 @@ svg{display:block;width:100%;height:360px}
     }
     frame = requestAnimationFrame(tick);
   }
-
+  function attempt() {
+    stopAnim();
+    var f = fit();
+    if (reduced) {
+      dropping = true; drop = 1; draw(); dropping = false;
+      document.getElementById("status").textContent = f.pass ? "穿越成功：球直徑小於環內徑" : "停在環上：球直徑大於環內徑";
+      return;
+    }
+    dropping = true; drop = 0;
+    document.getElementById("status").textContent = "正在嘗試穿越";
+    frame = requestAnimationFrame(tick);
+  }
+  function scene(ball, ring, msg) {
+    stopAnim();
+    ballT = ball; ringT = ring;
+    document.getElementById("status").textContent = msg;
+    draw();
+    attempt();
+  }
   document.getElementById("heat-ball").addEventListener("click", function () { nudge("ball", 40); });
   document.getElementById("cool-ball").addEventListener("click", function () { nudge("ball", -40); });
   document.getElementById("heat-ring").addEventListener("click", function () { nudge("ring", 40); });
   document.getElementById("cool-ring").addEventListener("click", function () { nudge("ring", -40); });
-  document.getElementById("try").addEventListener("click", function () {
-    if (frame) cancelAnimationFrame(frame);
-    var f = fit();
-    if (reduced) {
-      dropping = true;
-      drop = 1;
-      draw();
-      dropping = false;
-      document.getElementById("status").textContent = f.pass ? "穿越成功：球直徑小於環內徑" : "停在環上：球直徑大於環內徑";
-      return;
-    }
-    dropping = true;
-    drop = 0;
-    document.getElementById("status").textContent = "正在嘗試穿越";
-    frame = requestAnimationFrame(tick);
-  });
-  document.getElementById("reset").addEventListener("click", function () {
-    if (frame) cancelAnimationFrame(frame);
-    dropping = false;
-    drop = 0;
-    ballT = 20;
-    ringT = 20;
-    document.getElementById("status").textContent = "已恢復常溫";
-    draw();
-  });
-  window.addEventListener("pagehide", function () { if (frame) cancelAnimationFrame(frame); });
+  document.getElementById("try").addEventListener("click", attempt);
+  document.getElementById("reset").addEventListener("click", function () { scene(20, 20, "已恢復常溫"); });
+  document.getElementById("case-room").addEventListener("click", function () { scene(20, 20, "常溫：球比孔小，會掉下去"); });
+  document.getElementById("case-ball").addEventListener("click", function () { scene(260, 20, "只加熱球：球變大，孔沒變"); });
+  document.getElementById("case-ring").addEventListener("click", function () { scene(20, 220, "只加熱環：孔變大，球更容易過"); });
+  document.getElementById("case-both").addEventListener("click", function () { scene(220, 220, "一起加熱：兩者同比例變大，仍穿得過"); });
+  window.addEventListener("pagehide", stopAnim);
   new ResizeObserver(draw).observe(svg);
   draw();
 })();
