@@ -91,6 +91,18 @@
           <li>金屬蓋轉不開：用熱水沖蓋，金屬比玻璃脹得多，蓋就鬆了。這和「玻璃比較會脹」剛好相反，是段考常考。</li>
         </ul>
       </section>
+      <section class="physics-animation-embed no-print" aria-label="金屬球與金屬環探究">
+        <div class="ex-title"><span class="tag tag-cyan">互動觀察</span> 不可能穿過的金屬球</div>
+        <p class="physics-animation-lead">先預測孔洞會變大還是變小，再分別加熱球與環。穿越結果由直徑計算，不是固定答案。</p>
+        <iframe id="anim-ball-ring"
+          class="physics-animation physics-animation-frame"
+          data-physics-animation
+          src="../animations/ball-ring.html"
+          title="金屬球還穿得過環嗎？"
+          width="100%" height="720" loading="lazy"
+          referrerpolicy="same-origin"></iframe>
+        <p class="physics-animation-open-link"><a href="../animations/ball-ring.html" target="_blank" rel="noopener">另開視窗操作動畫</a></p>
+      </section>
       <ul class="q">
         <li>水銀溫度計：水銀比玻璃脹得多，所以液柱會上升。</li>
         <li>玻璃罐金屬蓋轉不開：用熱水沖蓋，金屬比玻璃脹得多，蓋就鬆了。</li>
@@ -335,7 +347,7 @@
       </div>
       <section class="physics-animation-embed no-print" aria-label="加熱曲線互動">
         <div class="ex-title"><span class="tag tag-cyan">互動觀察</span> 加熱不停，溫度為什麼停住？</div>
-        <p class="physics-animation-lead">狀態、溫度與吸熱量同步觀察；水平段對應熔化／沸騰。</p>
+        <p class="physics-animation-lead">先預測「加熱時溫度會不會一直上升」，再調質量、功率與熱量。四個區域會一起更新。</p>
         <iframe id="anim-heating-curve"
           class="physics-animation physics-animation-frame"
           data-physics-animation
@@ -361,6 +373,18 @@
           <li>同一物質，熔點和凝固點是同一溫度、只是方向相反（1 大氣壓的水都是 0°C）。沸點也會隨氣壓改變：高山氣壓低，水不到 100°C 就沸騰，煮東西較不容易熟。</li>
           <li>0°C 的冰變成 0°C 的水：質量不變，但體積變小（冰密度較小）。「熔化一定膨脹」對大多數物質成立，對水不成立。</li>
         </ul>
+      </section>
+      <section class="physics-animation-embed no-print" aria-label="粒子能量探究">
+        <div class="ex-title"><span class="tag tag-cyan">互動觀察</span> 粒子能量示意</div>
+        <p class="physics-animation-lead">對照上面的熱能分配：平台段溫度停住時，粒子平均動能大致不變。勾選「跟上熱能分配模擬器」可一起看。</p>
+        <iframe id="anim-particles"
+          class="physics-animation physics-animation-frame"
+          data-physics-animation
+          src="../animations/particle-energy.html"
+          title="粒子在做什麼？"
+          width="100%" height="760" loading="lazy"
+          referrerpolicy="same-origin"></iframe>
+        <p class="physics-animation-open-link"><a href="../animations/particle-energy.html" target="_blank" rel="noopener">另開視窗操作動畫</a></p>
       </section>
       <section class="ex-box think">
         <div class="ex-title"><span class="tag tag-orange">辨正思考</span></div>
@@ -836,6 +860,15 @@
     </p>
   </div>
   <div class="toast" id="toast"></div>
+  <script>
+    window.addEventListener("message", function (event) {
+      var data = event.data;
+      if (!data || data.type !== "jpwn-thermal-sync") return;
+      var frame = document.getElementById("anim-particles");
+      if (!frame || !frame.contentWindow || event.source === frame.contentWindow) return;
+      frame.contentWindow.postMessage(data, location.origin);
+    });
+  </script>
   <script src="../js/config-ch5.js"></script>
   <script src="../js/layout.js?v=44"></script>
   <script src="../js/app.js"></script>
