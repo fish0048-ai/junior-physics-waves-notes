@@ -92,6 +92,6 @@ test('5-3 講義仍保留挖空與三段模擬', { tag: '@basic' }, async ({ pag
   await expect(page.locator('#anim-ball-ring')).toBeVisible();
   await expect(page.locator('#anim-heating-curve')).toBeVisible();
   await expect(page.locator('#anim-particles')).toBeVisible();
-  await expect(page.locator('#drill input.blank').first()).toBeVisible();
+  await expect(page.locator('#drill .blank').first()).toBeVisible();
   await expectNoMajorErrors(errors);
 });
