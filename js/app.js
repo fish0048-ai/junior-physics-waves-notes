@@ -118,18 +118,30 @@
     return pageStoreKey();
   }
 
-  function makeWriteBox({ key, label, placeholder, rows }) {
+  function makeWriteBox({ key, label, flow, placeholder, rows }) {
     const box = document.createElement("div");
     box.className = "inquiry-writebox" + (rows <= 2 ? " is-line" : "");
+    const head = document.createElement("div");
+    head.className = "inquiry-writebox-head";
     const lab = document.createElement("label");
+    const inputId = "inq-write-" + key;
+    lab.htmlFor = inputId;
     lab.textContent = label;
+    head.append(lab);
+    if (flow) {
+      const step = document.createElement("span");
+      step.className = "inquiry-flow";
+      step.textContent = flow;
+      head.append(step);
+    }
     const area = document.createElement("textarea");
+    area.id = inputId;
     area.className = "inquiry-write";
     area.dataset.inquiry = key;
     area.rows = rows;
     area.placeholder = placeholder;
     area.setAttribute("autocomplete", "off");
-    box.append(lab, area);
+    box.append(head, area);
     return box;
   }
 
@@ -141,6 +153,7 @@
       el.after(makeWriteBox({
         key: "predict",
         label: "我的預測",
+        flow: "① 先自己寫預測 → ② 組內輪流說理由 → ③ 往下找證據",
         placeholder: "先寫預測，再往下找證據。例如：我覺得……因為……",
         rows: 3
       }));
@@ -153,6 +166,7 @@
       el.after(makeWriteBox({
         key: "ask-" + i,
         label: "這一站我先寫",
+        flow: "① 先寫想法 → ② 小組核對 → ③ 對照下方證據",
         placeholder: "先寫你的想法，再對照下面的定義與圖。",
         rows: 2
       }));
@@ -164,6 +178,7 @@
       const box = makeWriteBox({
         key: "claim",
         label: "我的主張",
+        flow: "① 依證據寫結論 → ② 組內收斂一句 → ③ 對照參考主張",
         placeholder: "讀完證據後，用自己的話回答本節問題。",
         rows: 4
       });
