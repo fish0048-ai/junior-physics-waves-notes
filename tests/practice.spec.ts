@@ -95,14 +95,28 @@ test.describe('線上練習', { tag: '@basic' }, () => {
     await expectNoMajorErrors(errors);
   });
 
-  test('未作答就檢查時得分為 0', async ({ page }, testInfo) => {
+  test('未作答就檢查時標示未作答且得分為 0', async ({ page }, testInfo) => {
     const errors = await openLocal(page, '/exams/4-1.html', testInfo);
     const exam = new ExamPracticePage(page);
     await exam.openSection();
     await exam.checkButton().click();
-    await expect(exam.question(0)).toHaveClass(/is-wrong/);
+    await expect(exam.question(0)).toHaveClass(/is-unanswered/);
+    await expect(exam.question(0)).not.toHaveClass(/is-wrong/);
     await expect(page.locator('#exam-score')).toContainText(/得分\s+0\s*\//);
     await expect(exam.question(0).locator('.exam-explain')).toBeVisible();
+    await expect(page.getByRole('status')).toContainText(/未作答/);
+    await expectNoMajorErrors(errors);
+  });
+
+  test('練習頁頂欄不重複檢查作答與講義答案鈕', async ({ page }, testInfo) => {
+    const errors = await openLocal(page, '/exams/4-1.html?mode=practice', testInfo);
+    const exam = new ExamPracticePage(page);
+    await exam.openSection();
+    await expect(page.locator('#exam-check')).toBeVisible();
+    await expect(page.locator('#btn-check')).toHaveCount(0);
+    await expect(page.locator('#btn-answers')).toHaveCount(0);
+    await expect(page.locator('#btn-answers-all')).toHaveCount(0);
+    await expect(page.locator('#btn-pdf')).toBeVisible();
     await expectNoMajorErrors(errors);
   });
 
@@ -115,7 +129,7 @@ test.describe('線上練習', { tag: '@basic' }, () => {
     await exam.checkButton().click();
     await exam.resetButton().click();
 
-    await expect(question).not.toHaveClass(/is-right|is-wrong/);
+    await expect(question).not.toHaveClass(/is-right|is-wrong|is-unanswered/);
     await expect(question.locator('.exam-choice.is-on')).toHaveCount(0);
     await expect(question.locator('.exam-explain')).toBeHidden();
     await expect(page.locator('#exam-score')).toHaveText('');
