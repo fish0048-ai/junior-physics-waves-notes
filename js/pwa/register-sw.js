@@ -17,11 +17,18 @@
 
   function register() {
     const { swUrl, scopeUrl } = swUrls();
-    navigator.serviceWorker
-      .register(swUrl, { scope: scopeUrl })
-      .catch(() => {
-        /* 本機 file:// 或部分嵌入環境可能失敗 */
-      });
+    const doRegister = () => {
+      navigator.serviceWorker
+        .register(swUrl, { scope: scopeUrl })
+        .catch(() => {
+          /* 本機 file:// 或部分嵌入環境可能失敗 */
+        });
+    };
+    if (typeof fetch === "function" && /^https?:$/i.test(location.protocol)) {
+      fetch(swUrl, { method: "HEAD", cache: "no-store" }).then(doRegister, doRegister);
+    } else {
+      doRegister();
+    }
   }
 
   if (document.readyState === "complete") register();
