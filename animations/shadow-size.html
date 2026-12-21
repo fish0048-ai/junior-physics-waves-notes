@@ -101,8 +101,10 @@
   </div>
   <div class="question">
     <b>先想一想：</b>物體往牆面移動，影高會變大還是變小？為什麼？
+    <p><b>皮影戲：</b>燈和布幕都不動，想把紙偶的影子放大，紙偶該往燈靠近，還是往布幕靠近？先猜，再用「影子是物體的幾倍」驗證。</p>
     <details>
       <summary>查看解釋</summary>
+      <p>皮影戲：布幕距離 v 和紙偶高度 h 都沒變，倍率 H／h＝v／u，所以 u 愈小（紙偶愈靠近燈），影子愈大；但影子變大的同時，也比較容易超出布幕。</p>
       <p>牆面：影高 H＝h×v÷u。地面：影長 L＝h×u÷(Hl−h)（Hl 為光源高度，需 Hl＞h）。物體靠近牆／屏 → u 變大 → 牆面影變小、地面影長通常變長。</p>
     </details>
   </div>
@@ -317,7 +319,8 @@
 
       $("result").innerHTML =
         `<strong>u／v＝h／H</strong> → ${u}／${v}＝${h}／${Hshadow.toFixed(0)}` +
-        ` ｜ 牆面影高 <strong>H≈${Hshadow.toFixed(0)} cm</strong> ｜ 物體距牆 ${w} cm`;
+        ` ｜ 牆面影高 <strong>H≈${Hshadow.toFixed(0)} cm</strong> ｜ 物體距牆 ${w} cm` +
+        ` ｜ 影子是物體的 <strong>${(v / u).toFixed(1)} 倍</strong>（H／h＝v／u）`;
 
       svg.setAttribute("aria-label",
         `牆面模式，影高約 ${Hshadow.toFixed(0)} 公分，物體距牆 ${w} 公分`);
