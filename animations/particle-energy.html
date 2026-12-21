@@ -47,18 +47,21 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
     <label>溫度 <input id="temp" type="range" min="-20" max="120" value="-20"></label>
     <span id="temp-out">−20°C</span>
     <label><input id="follow" type="checkbox"> 跟上熱能分配</label>
+    <label><input id="trace" type="checkbox"> 追蹤一顆粒子（金色）</label>
     <span id="status" role="status">已暫停</span>
   </div>
   <canvas id="view" width="960" height="520" aria-label="固態、液態、氣態粒子並排"></canvas>
   <div class="readout">
     <div>這一格粒子數<strong id="count">28</strong></div>
     <div>粒子大小<strong id="radius">相同</strong></div>
+    <div>金色粒子<strong id="trace-note">未開啟</strong></div>
     <div>運動快慢<strong id="speed">較慢</strong><div class="meter"><span id="speed-bar" style="width:20%;background:#087fa4"></span></div></div>
     <div>平均間距<strong id="gap">固態在位子附近</strong><div class="meter"><span id="gap-bar" style="width:40%;background:#0f766e"></span></div></div>
     <div>平均動能<strong id="ke">隨熱運動改變</strong><div class="meter"><span id="ke-bar" style="width:20%;background:#c2410c"></span></div></div>
     <div>用來拉開粒子的能量<strong id="pe">較少</strong><div class="meter"><span id="pe-bar" style="width:15%;background:#7c3aed"></span></div></div>
   </div>
   <details class="question"><summary>做完再看解釋</summary>
+    <p>勾選「追蹤一顆粒子」，從固態看到氣態：金色粒子的大小完全不變，變的是它被誰包圍、能走多遠。所以冰變成水蒸氣，粒子沒有變大，是粒子之間的距離變大。</p>
     <p>固態粒子沒有停死，只是在位子附近振動。液態仍然靠得近，但會交換位置。氣態間距大、碰到壁就反彈。熔化或沸騰時溫度可以停住，因為多吸收的能量主要用來改變粒子怎麼排，不是讓它們平均跑得更快。若是水，冰的骨架比較鬆，所以固態不一定比液態更密。</p>
   </details>
   <p class="note">並排比較的做法參考 PhET「物質三態」：同一種粒子、三種排法同時看。這是概念示意，不是精確分子模擬。粒子不會因加熱變大或變多。</p>
@@ -72,7 +75,10 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
   var canvas = document.getElementById("view");
   var ctx = canvas.getContext("2d");
   var parts = [];
+  var trails = { solid: [], liquid: [], gas: [] };
   function $(id) { return document.getElementById(id); }
+  function tracing() { return $("trace").checked; }
+  function clearTrails() { trails = { solid: [], liquid: [], gas: [] }; }
   function layout() {
     parts = [];
     for (var i = 0; i < N; i++) {
@@ -96,6 +102,7 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
       $("mode-" + name).setAttribute("aria-pressed", String(name === shown));
     });
     layout();
+    clearTrails();
     story();
     paint(0);
   }
@@ -119,7 +126,7 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
     var rows = kind === "gas" ? 3 : 4;
     var gapX = inner.w / (cols + 0.2);
     var gapY = inner.h / (rows + 0.4);
-    var i = 0;
+    var i = 0, tx = null, ty = null;
     for (var y = 0; y < rows; y++) {
       for (var x = 0; x < cols; x++) {
         if (i >= (kind === "gas" ? 12 : 28)) break;
@@ -137,12 +144,36 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
             py = inner.y + 12 + ((time / 24 + i * 19) % (inner.h - 20));
           }
         }
+        if (i === 0) { tx = px; ty = py; }
         ctx.beginPath();
         ctx.fillStyle = "#0369a1";
         ctx.arc(px, py, R, 0, Math.PI * 2);
         ctx.fill();
         i++;
       }
+    }
+    if (tracing() && tx !== null) {
+      var tr = trails[kind];
+      if (running && !reduced) {
+        tr.push([tx, ty]);
+        if (tr.length > 45) tr.shift();
+      }
+      ctx.strokeStyle = "rgba(180,83,9,.6)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (var k = 0; k < tr.length; k++) {
+        var jump = k > 0 && Math.abs(tr[k][0] - tr[k - 1][0]) + Math.abs(tr[k][1] - tr[k - 1][1]) > 70;
+        if (k === 0 || jump) ctx.moveTo(tr[k][0], tr[k][1]);
+        else ctx.lineTo(tr[k][0], tr[k][1]);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = "#f59e0b";
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 2.5;
+      ctx.arc(tx, ty, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -174,6 +205,7 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
     $("temp-out").textContent = temp.toFixed(0) + "°C";
     $("count").textContent = String(parts.length);
     $("radius").textContent = "相同";
+    $("trace-note").textContent = tracing() ? "大小不變，只有走法不同" : "未開啟";
   }
   function loop(t) {
     if (!running) return;
@@ -201,6 +233,10 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
     temp = Number($("temp").value);
     paint(0);
   });
+  $("trace").addEventListener("change", function () {
+    clearTrails();
+    paint(0);
+  });
   $("mode-solid").addEventListener("click", function () { setMode("solid"); });
   $("mode-liquid").addEventListener("click", function () { setMode("liquid"); });
   $("mode-gas").addEventListener("click", function () { setMode("gas"); });
@@ -221,6 +257,7 @@ canvas{width:100%;height:380px;background:#fff;border:1px solid #dbe7ed;border-r
     temp = -20;
     $("temp").value = "-20";
     $("follow").checked = false;
+    $("trace").checked = false;
     running = false;
     cancelAnimationFrame(raf);
     $("play").textContent = "播放";
