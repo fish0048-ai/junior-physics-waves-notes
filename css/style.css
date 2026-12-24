@@ -5085,13 +5085,20 @@ html.is-immersive .brand > span:last-child {
   .lab-sheet-tight .lab-step { break-inside: auto; page-break-inside: auto; }
   .lab-sheet-tight #p-c { break-before: auto; }
 
+  /* 另存 PDF 體積：Google 版 Noto Sans TC 是 CFF 字型，Chromium 會把每個字畫成 Type 3 圖形（6-1 約 3.9 MB）。
+     列印改用 TrueType 系統字型（微軟正黑體／蘋方），PDF 只嵌字型子集，6-1 約 1.2 MB。 */
+  body,
+  .cover-art text {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+
   /* 緊湊頁邊；頁碼用 @bottom-center（支援的引擎會逐張遞增） */
   @page {
     size: A4;
     margin: 6mm 7mm 9mm;
     @bottom-center {
       content: "— " counter(page) " —";
-      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
       font-size: 8pt;
       color: #44403c;
     }
