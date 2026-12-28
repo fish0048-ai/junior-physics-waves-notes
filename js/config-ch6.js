@@ -70,6 +70,14 @@ window.APP_CONFIG = {
       ready: true,
       ask: "空氣裡一堆小球，怎樣分混合物、元素、化合物？化學式怎麼寫？",
       summary: "分子、純物質分類、化學式寫法"
+    },
+    {
+      id: "6-5",
+      title: "補充：常見離子價數表",
+      file: "sections/6-5.html",
+      ready: true,
+      ask: "知道離子帶多少電荷，怎麼配出正確的化學式？",
+      summary: "補充章節｜核心 21 種離子、延伸查表、電荷配寫化學式"
     }
   ]
 };
