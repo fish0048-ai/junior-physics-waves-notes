@@ -59,6 +59,7 @@ window.JPWN_BOOK_MANIFEST = {
         { id: "6-2", title: "元素週期表", file: "sections/6-2.html" },
         { id: "6-3", title: "化合物與原子概念的發展", file: "sections/6-3.html" },
         { id: "6-4", title: "分子與化學式", file: "sections/6-4.html" },
+        { id: "6-5", title: "補充：常見離子價數表", file: "sections/6-5.html" },
         { id: "recap-6", title: "章節總複習", file: "recap-ch6.html" }
       ]
     }
