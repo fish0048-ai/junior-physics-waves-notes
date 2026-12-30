@@ -69,7 +69,7 @@ window.APP_CONFIG = {
       exam: "exams/6-4.html",
       ready: true,
       ask: "空氣裡一堆小球，怎樣分混合物、元素、化合物？化學式怎麼寫？",
-      summary: "分子、純物質分類、化學式寫法"
+      summary: "分子、純物質分類、化學式寫法、實驗式"
     },
     {
       id: "6-5",
