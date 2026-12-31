@@ -359,7 +359,7 @@
         });
         btn.classList.add("is-on");
         btn.setAttribute("aria-checked", "true");
-        box.classList.remove("is-right", "is-wrong");
+        box.classList.remove("is-right", "is-wrong", "is-unanswered");
         saveExamUi();
       });
     });
@@ -369,7 +369,7 @@
 
   function clearMarks() {
     host.querySelectorAll(".exam-q").forEach((box) => {
-      box.classList.remove("is-right", "is-wrong");
+      box.classList.remove("is-right", "is-wrong", "is-unanswered");
       box.querySelectorAll(".exam-choice").forEach((el) => {
         el.classList.remove("is-key", "is-miss");
       });
@@ -382,6 +382,7 @@
     if (!items.length) return;
     let ok = 0;
     let scored = 0;
+    let unanswered = 0;
     host.querySelectorAll(".exam-q").forEach((box) => {
       const ans = Number(box.dataset.ans);
       const keyed = Number.isInteger(ans) && ans >= 0 && ans <= 3;
@@ -392,16 +393,21 @@
         if (keyed && Number(el.dataset.k) === ans) el.classList.add("is-key");
       });
       if (!keyed) {
-        box.classList.remove("is-right", "is-wrong");
+        box.classList.remove("is-right", "is-wrong", "is-unanswered");
       } else {
         scored += 1;
-        if (pick === ans) {
+        /* 計分政策不變：未作答不加分；介面須標「未作答」，不可當成答錯 */
+        if (pick < 0) {
+          unanswered += 1;
+          box.classList.add("is-unanswered");
+          box.classList.remove("is-right", "is-wrong");
+        } else if (pick === ans) {
           box.classList.add("is-right");
-          box.classList.remove("is-wrong");
+          box.classList.remove("is-wrong", "is-unanswered");
           ok += 1;
         } else {
           box.classList.add("is-wrong");
-          box.classList.remove("is-right");
+          box.classList.remove("is-right", "is-unanswered");
           if (picked) picked.classList.add("is-miss");
         }
       }
@@ -411,7 +417,10 @@
     const total = scored || items.length;
     const score = document.getElementById("exam-score");
     if (score) score.textContent = `得分 ${ok} / ${total}`;
-    toast(`段考練習：${ok} / ${total} 題正確`);
+    const toastMsg = unanswered
+      ? `段考練習：${ok} / ${total} 題正確（未作答 ${unanswered}）`
+      : `段考練習：${ok} / ${total} 題正確`;
+    toast(toastMsg);
     saveExamUi();
     return ok;
   }

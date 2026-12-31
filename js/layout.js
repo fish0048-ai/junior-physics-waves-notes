@@ -287,12 +287,15 @@
       : sec
       ? `${cfg.chapter?.grade || "八年級理化"}　${sec.id} ${sec.title}`
       : `${cfg.chapter?.grade || "八年級理化"}　${thisChapterNav()}`;
-    const checkBtn = (page === "review" || page === "exam" || page === "recap")
-      ? `<button class="btn btn-ghost" id="btn-check" type="button">檢查作答</button>`
-      : "";
+    /* 題庫／評量頁已有頁內「檢查作答」主流程；頂欄勿重複，也勿放講義挖空用答案鈕 */
     const bookLink = (page === "book" || siteMode === "practice")
       ? ""
       : `<a class="btn btn-ghost" id="btn-book" href="${url("book.html")}" target="_blank" rel="noopener">整本講義</a>`;
+    const pdfTools = `<button class="btn btn-orange" id="btn-pdf" type="button">下載 PDF</button>
+         <button class="btn btn-ghost" id="btn-pdf-key" type="button">下載含答案 PDF</button>
+         ${bookLink}`;
+    const lectureAnswerTools = `<button class="btn btn-green" id="btn-answers" type="button" title="只揭目前這張重點卡／主張卡的答案">顯示本卡答案</button>
+         <button class="btn btn-ghost" id="btn-answers-all" type="button" title="一次揭開本頁全部挖空與參考主張">全頁答案</button>`;
     const tools = (page === "cover")
       ? `<button class="btn btn-orange" id="btn-pdf" type="button">下載封面 PDF</button>
          ${bookLink}`
@@ -300,22 +303,14 @@
       ? `<button class="btn btn-orange" id="btn-pdf" type="button">下載目錄 PDF</button>
          ${bookLink}`
       : (page === "book")
-      ? `<button class="btn btn-green" id="btn-answers" type="button" title="只揭目前這張重點卡／主張卡的答案">顯示本卡答案</button>
-         <button class="btn btn-ghost" id="btn-answers-all" type="button" title="一次揭開本頁全部挖空與參考主張">全頁答案</button>
+      ? `${lectureAnswerTools}
          <button class="btn btn-orange" id="btn-pdf" type="button">下載整本 PDF</button>
          <button class="btn btn-ghost" id="btn-pdf-key" type="button">下載含答案 PDF</button>`
-      : page === "recap"
-      ? `${checkBtn}
-         <button class="btn btn-orange" id="btn-pdf" type="button">下載 PDF</button>
-         <button class="btn btn-ghost" id="btn-pdf-key" type="button">下載含答案 PDF</button>
-         ${bookLink}`
-      : (page === "section" || page === "review" || page === "exam")
-      ? `<button class="btn btn-green" id="btn-answers" type="button" title="只揭目前這張重點卡／主張卡的答案">顯示本卡答案</button>
-         <button class="btn btn-ghost" id="btn-answers-all" type="button" title="一次揭開本頁全部挖空與參考主張">全頁答案</button>
-         ${checkBtn}
-         <button class="btn btn-orange" id="btn-pdf" type="button">下載 PDF</button>
-         <button class="btn btn-ghost" id="btn-pdf-key" type="button">下載含答案 PDF</button>
-         ${bookLink}`
+      : (page === "exam" || page === "review" || page === "recap")
+      ? pdfTools
+      : (page === "section")
+      ? `${lectureAnswerTools}
+         ${pdfTools}`
       : bookLink;
     const inkBtn = `<button class="btn btn-ghost" id="btn-ink" type="button" aria-pressed="false">筆記</button>`;
     const immersiveBtn = `<button class="btn btn-ghost" id="btn-immersive" type="button" aria-pressed="false">全螢幕</button>`;
