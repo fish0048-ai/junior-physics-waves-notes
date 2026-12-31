@@ -38,6 +38,7 @@
       <a href="../exams/N-1.html"><small>段考</small>練習</a>
     </nav>
     <!-- 探究卡、重點卡、memo、claim、drill -->
+    <!-- 下學期 sem2：toc 不要上面這行「練習／基本＋進階」，改放 #drill-mc、#drill-adv；主張後直接接題型單選，不要綜合練習填充 -->
     <p class="footer">…</p>
   </div>
   <div class="toast" id="toast"></div>
@@ -124,6 +125,8 @@
 ```
 
 基本題＝本節主張關鍵句；進階＝計算、比較、易錯。
+
+**下學期例外**：`sem2/sections/*.html` 不要這張綜合練習卡，不要 `#drill`、不要 `.drill-grid`、toc 不要「練習／基本＋進階」。`#claim` 之後直接放 `#drill-mc`、`#drill-adv`。之後新寫的下學期講義也這樣做。上學期仍用上面的兩欄填充。
 
 ## 章首卡片
 

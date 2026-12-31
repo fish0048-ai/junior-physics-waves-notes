@@ -32,6 +32,8 @@
 
 還要把新章寫進**每一份**現有 config 的 `chapters`（目前至少 `js/config.js`、`js/config-ch1.js`、`js/config-ch4.js`、`js/config-ch5.js`、`js/config-ch6.js`、`js/config-lab.js`）。
 
+下學期講義在 `sem2/`。頁尾不要綜合練習的基本題／進階題填充，不要 `#drill`；主張後接 `#drill-mc`、`#drill-adv`。上學期 `sections/` 仍保留綜合練習填充。
+
 實驗專區：`lab.html`、`js/config-lab.js`、`sections/lab-N-x.html`。`chapter.id` 為 `"lab"`，必填 `nav: "實驗專區"`。**步驟是上課主軸**（一格一步 `.lab-step`）。**不要** `exams/lab-*.html`、不要 `#drill`、不要 `review-lab.html`、config 不要 `exam`／`review`。寫法見 [labs.md](labs.md)。
 
 共用、禁止複製第二份：`css/style.css`、`js/layout.js`、`js/app.js`、`js/class-notes.js`、`js/cloud-sync.js`、`js/exam.js`。
