@@ -350,9 +350,14 @@
       return `<a href="${href}" class="${on ? "is-on" : ""}">${chapterNavText(c)}</a>`;
     }).join("");
 
-    const bookSwitch = siteMode === "practice" ? "" : bookId
-      ? `<a href="${engineUrl("cover.html")}?mode=lecture" title="切換到上學期講義">上學期</a>`
-      : `<a href="${url("sem2/cover.html")}?mode=lecture" title="切換到下學期講義">下學期</a>`;
+    const bookCheck = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>`;
+    const bookSwitch = siteMode === "practice" ? "" : `<span class="book-switch" role="group" aria-label="切換學期">${[
+      { id: "", label: "上學期", file: "cover.html" },
+      { id: "sem2", label: "下學期", file: "sem2/cover.html" }
+    ].map((b) => b.id === bookId
+      ? `<span class="is-on" aria-current="true" title="目前在${b.label}講義">${bookCheck}${b.label}</span>`
+      : `<a href="${engineUrl(b.file)}?mode=lecture" title="切換到${b.label}講義">${b.label}</a>`
+    ).join("")}</span>`;
 
     const sectionLinks = (page === "cover" || siteMode === "practice") ? "" : (cfg.sections || []).map((s) => `
           <a href="${url(s.file)}" class="${s.id === currentId && page === "section" ? "is-on" : ""} ${s.ready ? "" : "is-draft"}">
@@ -416,12 +421,11 @@
         </div>
       </header>
       <nav class="site-nav no-print" aria-label="全書導覽">
-        <span class="nav-label">${siteMode === "practice" ? "練習" : "全書"}</span>
+        ${bookSwitch || `<span class="nav-label">${siteMode === "practice" ? "練習" : "全書"}</span>`}
         ${siteMode === "practice"
           ? `<a href="${url("practice.html")}" class="${page === "practice-home" ? "is-on" : ""}">練習總目錄</a>`
           : (cfg.cover ? `<a href="${url(cfg.cover.file)}?mode=lecture" class="${page === "cover" ? "is-on" : ""}">${cfg.cover.nav || "封面"}</a>` : "")}
         ${chapterLinks}
-        ${bookSwitch}
       </nav>
       ${chapterNav}
     `;
