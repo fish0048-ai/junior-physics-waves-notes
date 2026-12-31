@@ -28,6 +28,7 @@
 | `#memo` | 證據卡 | 合理性檢查、別只找支持 |
 | `#claim` | 參考主張 | 清楚主張 |
 | `#drill` | 練習 | 找反例訂正 |
+| `#drill-mc` `#drill-adv` | 下學期題型單選 | 找反例訂正 |
 | `.extra` | 國中補充 | 合理性檢查、模型預測 |
 | `.gifted` | 資優補充 | 模型預測、加深推論 |
 | `tag-orange` 辨正思考 | `ex-box think` | 找反例訂正 |
@@ -112,7 +113,7 @@
 
 - **一句話**：用 ○× 或易錯句，找「一改成這樣，預測就錯」的反例。
 - **Minerva 對照**：Evaluating claims（counterexamples）  
-- **HTML 槽位**：`tag-orange` 辨正思考、`.wrong-note`；`#drill` 檢驗主張。  
+- **HTML 槽位**：`tag-orange` 辨正思考、`.wrong-note`；上學期 `#drill` 檢驗主張，下學期用 `#drill-mc`、`#drill-adv`。  
 - **寫作模板**  
   - 「若（錯誤說法），則應看到（荒謬結果）— 所以應訂正為……。」  
   - 辨正題：錯的打 ×＋**訂正**欄必填。  

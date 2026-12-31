@@ -52,7 +52,7 @@ Hero 一段話用 `→` 串站名。Inquiry 卡**一段故事**，每站問題�
 4. 讀完看青色 `inquiry-bridge`：這一站證明什麼、下一問是什麼
 5. `#memo` 當證據卡
 6. `#claim` 用自己的話寫主張；「顯示答案」才出參考主張
-7. `#drill` 檢驗主張，不要考本節沒教的東西
+7. 上學期用 `#drill` 檢驗主張；下學期不用綜合練習填充，改用 `#drill-mc`、`#drill-adv`。都不要考本節沒教的東西
 
 ## `#inquiry` 必備三塊
 
@@ -64,6 +64,12 @@ Hero 一段話用 `→` 串站名。Inquiry 卡**一段故事**，每站問題�
 
 ```html
 <p class="inquiry-follow">對照<a href="#memo">考前速記</a>後，在<a href="#claim">本節主張</a>用自己的話回答，再用<a href="#drill">練習</a>檢驗。</p>
+```
+
+下學期改連題型單選，不要連 `#drill`：
+
+```html
+<p class="inquiry-follow">對照<a href="#memo">考前速記</a>後，在<a href="#claim">本節主張</a>用自己的話回答，再用<a href="#drill-mc">基礎單選</a>與<a href="#drill-adv">進階單選</a>檢驗。</p>
 ```
 
 副標可寫「重點概覽：A　｜　B」，不要另做 `.overview`。
@@ -108,7 +114,7 @@ claim：第一個不是 `.inquiry-next` 的 `<p>` 是參考主張（完整、可
 
 最後一節改連下一章章首或上一章。
 
-drill 在 `.drill-grid` 前：
+上學期 drill 在 `.drill-grid` 前（下學期沒有這張卡）：
 
 ```html
 <p class="inquiry-ask"><strong>檢驗主張：</strong>做題時對照本節問題——……？</p>

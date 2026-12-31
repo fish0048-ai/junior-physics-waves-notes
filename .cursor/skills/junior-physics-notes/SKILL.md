@@ -39,6 +39,7 @@ description: Converts junior-high physics lecture notes into this site's HTML wo
 7. 實驗專區以**步驟**為主軸：活動紀錄本每一步單獨一格 `.lab-step`，見 `labs.md`。頂欄寫「實驗專區」，不要「第 lab 章」。**不要**練習、段考前練習、章末評量（不要 `#drill`、不要 `exam`／`review`、不要 `exams/lab-*.html`、不要 `review-lab.html`）。
 8. 公式與座標圖用正式數學格式，**必須學術級精準顯示（KaTeX）**，見 [math.md](math.md) 與規則 `jpwn-math.mdc`。禁止 `＝／`、`g/cm 3`、`cm 3`、`10－9` 當正式公式。
 9. **教學核心**見 [pedagogy.md](pedagogy.md) 與規則 `jpwn-pedagogy.mdc`：學生主體階段、合作討論、溫馨情境、小組聆聽、歸納目標。**每節必有關鍵提問**，只寫在 `docs/teacher/N-x.md`，**禁止**出現在學生講義 HTML／PDF。
+10. **下學期**（`sem2/`）講義最後不要「綜合練習」基本題／進階題填充，不要 `#drill`、不要 `.drill-grid`。主張之後直接接題型單選 `#drill-mc`、`#drill-adv`。上學期仍保留綜合練習填充。
 
 ## 工作流程
 
@@ -54,6 +55,7 @@ description: Converts junior-high physics lecture notes into this site's HTML wo
 - [ ] 新增 js/config-chN.js，並改所有現有 config 的 chapters
 - [ ] 章首 chN.html：該章目錄（hero 鏈 + 探究故事段，不要 inquiry-map 清單）
 - [ ] 各節 sections/N-x.html（順序見 inquiry.md；每張重點卡要有 extra＋gifted）
+- [ ] 下學期 `sem2/sections/` 不要綜合練習填充、不要 `#drill`；主張後接 `#drill-mc`、`#drill-adv`
 - [ ] 各節 exams/N-x.html；有題庫再走 workflow.md §4 → exam-chN-sections.js + keys
 - [ ] review-chN.html + exam-chN.js（約 120 抽 40；無題庫勿瞎編）
 - [ ] 附圖 exams/img/N-x/；book-manifest 頁碼
@@ -83,6 +85,7 @@ description: Converts junior-high physics lecture notes into this site's HTML wo
 - 實驗頁把多步收成短 `ol.q`，上課跟不做。
 - 實驗專區 `chapter.id` 用 lab，卻沒設 `nav`，頂欄出現「第 lab 章」。
 - 實驗專區又做出 `#drill`、各節段考前練習或章末評量。
+- 下學期講義頁尾又放回綜合練習的基本題／進階題填充。
 - 材料確認沒有核對表，或把勾選做成 `class="blank"` 被凍住不能勾。
 
 ## 完成後

@@ -48,7 +48,7 @@
 ### AI
 
 1. 讀範本：`ch4.html`、`config-ch4.js`、`sections/4-1.html`、`exams/4-1.html`、`review-ch4.html`。
-2. 抽定義／挖空／圖／實驗／練習（**不刪**），加探究鏈與兩層補充。
+2. 抽定義／挖空／圖／實驗／練習（**不刪**），加探究鏈與兩層補充。下學期講義例外：頁尾不要綜合練習的基本題／進階題填充，主張後直接接題型單選。
 3. 新增並串好：`chN.html`、`js/config-chN.js`、各節、段考頁殼、`review-chN.html`；**每一份** config 的 `chapters` 都加新章。
 4. 更新 `js/book-manifest.js` 頁碼順序。
 5. 公式走 KaTeX；座標圖走 `svg.math-graph`。
