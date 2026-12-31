@@ -11,7 +11,10 @@ window.JPWN_BOOK_MANIFEST = {
     },
     {
       title: "第 2 章　氧化與還原",
-      files: []
+      files: [
+        { id: "2-1", title: "氧化反應", file: "sections/2-1.html" },
+        { id: "2-2", title: "氧化與還原反應", file: "sections/2-2.html" }
+      ]
     },
     {
       title: "第 3 章　電解質及酸鹼反應",

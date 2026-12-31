@@ -33,16 +33,18 @@ window.APP_CONFIG = {
       title: "氧化反應",
       file: "sections/2-1.html",
       exam: "exams/2-1.html",
-      ready: false,
-      summary: "內容準備中"
+      ready: true,
+      ask: "木炭燃燒和鐵生鏽有什麼共同點？為什麼有些金屬特別容易和氧反應？",
+      summary: "氧化反應、氧化物的酸鹼性、實驗 2-1、金屬對氧的活性"
     },
     {
       id: "2-2",
       title: "氧化與還原反應",
       file: "sections/2-2.html",
       exam: "exams/2-2.html",
-      ready: false,
-      summary: "內容準備中"
+      ready: true,
+      ask: "礦石裡的金屬和氧緊緊結合，人們怎麼把氧拿走、得到金屬？",
+      summary: "氧化與還原、冶煉與生活應用、高爐煉鐵"
     }
   ]
 };
