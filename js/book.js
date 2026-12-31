@@ -326,7 +326,8 @@
   async function appendList(list, label, progress) {
     const failed = [];
     const api = window.JPWNBookCache;
-    const CONCURRENCY = 6;
+    /* 分冊頁數少，共用同一個載入 iframe 會互相覆蓋而等到逾時，改為逐頁載入 */
+    const CONCURRENCY = document.body.dataset.book ? 1 : 6;
 
     // 過濾已載入的，收集待載清單（保留原序）
     const pending = [];
@@ -458,15 +459,16 @@
 
   function scopeFilename(scope, withAnswers) {
     const label = scopeTitle(scope);
+    const prefix = "國中理化" + (document.body.dataset.bookLabel || "") + "_";
     if (scope === "lab") {
-      return withAnswers ? "國中理化_實驗專區_含答案.pdf" : "國中理化_實驗專區.pdf";
+      return prefix + (withAnswers ? "實驗專區_含答案.pdf" : "實驗專區.pdf");
     }
     if (scope === "all") {
-      return withAnswers ? "國中理化_整本講義_含答案.pdf" : "國中理化_整本講義.pdf";
+      return prefix + (withAnswers ? "整本講義_含答案.pdf" : "整本講義.pdf");
     }
     return withAnswers
-      ? "國中理化_" + label + "_講義_含答案.pdf"
-      : "國中理化_" + label + "_講義.pdf";
+      ? prefix + label + "_講義_含答案.pdf"
+      : prefix + label + "_講義.pdf";
   }
 
   let exporting = false;

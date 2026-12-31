@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#fffefb">
+  <title>國中八年級下理化｜整本講義</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=44">
+</head>
+<body data-root="." data-page="book" data-book="sem2" data-book-label="下學期">
+  <div id="site-header"></div>
+  <div class="wrap workbook">
+    <section class="hero no-print">
+      <span class="kicker">國中八年級下　理化講義</span>
+      <h1>下載 PDF</h1>
+      <p>這一頁會逐節載入已完成的講義。載完後按下載；列印視窗請選「另存為 PDF」。</p>
+      <p class="note">不能直接雙擊 HTML（file://）；要用本機網站打開。若左下角出現網址，請取消勾選「頁首與頁尾」。</p>
+    </section>
+    <article class="card no-print" id="book-controls">
+      <div class="section-head">
+        <div class="badge calc">冊</div>
+        <div>
+          <h2>整本講義存檔</h2>
+          <p>不含段考前練習與章末評量</p>
+        </div>
+      </div>
+      <p>合成中可暫停；其他頁頂欄也會顯示進度。下載時請回到這一頁，不要關掉這個分頁。</p>
+      <p class="note" id="book-status">正在合成講義……</p>
+      <progress id="book-bar" class="book-bar no-print" max="1" value="0" hidden></progress>
+      <p class="book-actions">
+        <button class="btn btn-ghost" id="btn-book-pause" type="button">暫停合成</button>
+      </p>
+
+      <h3 class="subh">講義 PDF</h3>
+      <p class="note">封面＋已完成的各章講義挖空本。</p>
+      <p class="book-actions">
+        <button class="btn btn-orange" id="btn-book-pdf" type="button">下載整本講義 PDF</button>
+        <button class="btn btn-ghost" id="btn-book-key" type="button">下載講義含答案 PDF</button>
+      </p>
+      <details class="book-chapter-details" open>
+        <summary>分章講義下載</summary>
+        <p class="book-actions" id="book-chapter-actions"></p>
+      </details>
+      <!-- 實驗專區有內容後，照站根 book.html 補上 #btn-lab-pdf 與 #btn-lab-key -->
+    </article>
+    <iframe id="book-loader" class="book-loader no-print" title="講義載入" sandbox="allow-same-origin"></iframe>
+    <div id="book-pages" class="book-pages" hidden></div>
+    <p class="footer no-print">
+      國中八年級下理化　整本講義<br>
+    </p>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="js/book-manifest.js"></script>
+  <script src="js/config-book.js"></script>
+  <script src="../js/book-cache.js?v=45"></script>
+  <script src="../js/layout.js?v=45"></script>
+  <script src="../js/app.js?v=45"></script>
+  <script src="../js/book-pdf.js"></script>
+  <script src="../js/book.js?v=45"></script>
+</body>
+</html>

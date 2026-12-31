@@ -185,6 +185,13 @@
 
   function topicOf(item) {
     const t = `${item.q || ""}${item.lead || ""}`;
+    if (document.body.dataset.book) {
+      /* 分冊的章號內容不同，不沿用上學期關鍵字；題庫可用 topic 欄位分組 */
+      if (item.topic) return String(item.topic);
+      const rules = window.EXAM_TOPICS || [];
+      const hit = rules.find((r) => r && r.match && new RegExp(r.match).test(t));
+      return hit ? hit.topic : "general";
+    }
     if (secId === "ch-1" || String(secId).indexOf("1-") === 0) {
       if (/安全|通風|沖眼|飲食|剩餘藥品|滅火|護目|實驗衣/.test(t)) return "safety";
       if (/酒精燈|量筒|陶瓷纖維|玻璃棒|搧聞|通風櫥|本生燈|稀釋|凹面|凸面/.test(t)) return "gear";
@@ -482,7 +489,8 @@
   }
 
   function setStoreKey() {
-    return `${currentExamClass().id}::${secId}`;
+    const bookId = document.body.dataset.book || "";
+    return bookId ? `${currentExamClass().id}::${bookId}/${secId}` : `${currentExamClass().id}::${secId}`;
   }
 
   function examUiKey() {

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#fffefb">
+  <title>國中八年級下理化｜練習專區</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=44">
+</head>
+<body data-root="." data-page="practice-home" data-mode="practice" data-book="sem2" data-book-label="下學期">
+  <div id="site-header"></div>
+  <div class="wrap">
+    <section class="hero hero-practice">
+      <span class="kicker">國中八年級下　理化　學生練習</span>
+      <h1>練習專區</h1>
+      <p>這裡只有段考前練習與章末評量，不含講義正文。適合回家複習、段考前自測。</p>
+      <svg class="wave-deco" viewBox="0 0 280 90" aria-hidden="true">
+        <circle cx="60" cy="48" r="14" fill="none" stroke="#fff" stroke-width="5"/>
+        <circle cx="84" cy="48" r="10" fill="#fff"/>
+        <path d="M112 48 H 160 M 148 36 L 162 48 L 148 60" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="210" cy="48" r="16" fill="none" stroke="#fff" stroke-width="5"/>
+        <circle cx="186" cy="48" r="9" fill="#fff"/>
+        <circle cx="234" cy="48" r="9" fill="#fff"/>
+      </svg>
+    </section>
+
+    <article class="card">
+      <div class="section-head">
+        <div class="badge calc">練</div>
+        <div>
+          <h2>怎麼用？</h2>
+          <p>先選章 → 再選小節練習或章末評量</p>
+        </div>
+      </div>
+      <ul class="q">
+        <li>每小節有「段考前練習」（四選一）。</li>
+        <li>章末有「全章複習評量」（抽題）。</li>
+      </ul>
+    </article>
+
+    <div class="section-cards" id="practice-chapter-cards"></div>
+
+    <p class="footer">
+      國中八年級下理化　練習專區<br>
+    </p>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="../js/site-mode.js"></script>
+  <script src="js/config-practice.js"></script>
+  <script src="../js/layout.js?v=45"></script>
+  <script src="../js/app.js?v=45"></script>
+</body>
+</html>

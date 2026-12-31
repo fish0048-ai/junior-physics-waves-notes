@@ -28,6 +28,9 @@
   const root = (document.body.dataset.root || ".").replace(/\/$/, "") || ".";
   const page = document.body.dataset.page || "home";
   const currentId = document.body.dataset.section || "";
+  /* 分冊（如 sem2 下學期）：頁面連結以本冊為根，共用程式從站根載入 */
+  const bookId = document.body.dataset.book || "";
+  const engineRoot = bookId ? (root === "." ? ".." : root + "/..") : root;
 
   const LS_MODE = "jpwn.siteMode";
   function detectSiteMode() {
@@ -75,7 +78,7 @@
 
   function lectureChapterFile(c) {
     if (!c) return url("cover.html");
-    if (String(c.id) === "3") return url("index.html");
+    if (!bookId && String(c.id) === "3") return url("index.html");
     if (String(c.id) === "lab") return url(c.file || "lab.html");
     return url(c.file || `ch${c.id}.html`);
   }
@@ -248,6 +251,15 @@
     return root + "/" + path.replace(/^\.\//, "");
   }
 
+  function engineUrl(path) {
+    if (!bookId) return url(path);
+    return engineRoot + "/" + path.replace(/^\.\//, "");
+  }
+
+  function sharedUrl(path) {
+    return path === "js/book-manifest.js" ? url(path) : engineUrl(path);
+  }
+
   function currentSection() {
     return (cfg.sections || []).find((s) => s.id === currentId);
   }
@@ -338,6 +350,10 @@
       return `<a href="${href}" class="${on ? "is-on" : ""}">${chapterNavText(c)}</a>`;
     }).join("");
 
+    const bookSwitch = siteMode === "practice" ? "" : bookId
+      ? `<a href="${engineUrl("cover.html")}?mode=lecture" title="切換到上學期講義">上學期</a>`
+      : `<a href="${url("sem2/cover.html")}?mode=lecture" title="切換到下學期講義">下學期</a>`;
+
     const sectionLinks = (page === "cover" || siteMode === "practice") ? "" : (cfg.sections || []).map((s) => `
           <a href="${url(s.file)}" class="${s.id === currentId && page === "section" ? "is-on" : ""} ${s.ready ? "" : "is-draft"}">
             ${s.id} ${s.title}${s.ready ? "" : "（未完成）"}
@@ -405,6 +421,7 @@
           ? `<a href="${url("practice.html")}" class="${page === "practice-home" ? "is-on" : ""}">練習總目錄</a>`
           : (cfg.cover ? `<a href="${url(cfg.cover.file)}?mode=lecture" class="${page === "cover" ? "is-on" : ""}">${cfg.cover.nav || "封面"}</a>` : "")}
         ${chapterLinks}
+        ${bookSwitch}
       </nav>
       ${chapterNav}
     `;
@@ -654,7 +671,7 @@
       if (!window.JPWNPrintFolios) {
         await new Promise((resolve) => {
           const s = document.createElement("script");
-          s.src = url("js/print-folios.js");
+          s.src = engineUrl("js/print-folios.js");
           s.onload = () => resolve();
           s.onerror = () => resolve();
           document.body.appendChild(s);
@@ -678,7 +695,7 @@
     ensureManifestLink();
     if (document.querySelector("script[data-jpwn-pwa]")) return;
     const s = document.createElement("script");
-    s.src = url("js/pwa/register-sw.js");
+    s.src = engineUrl("js/pwa/register-sw.js");
     s.setAttribute("data-jpwn-pwa", "1");
     s.defer = true;
     document.body.appendChild(s);
@@ -704,17 +721,17 @@
 
   if (!document.querySelector("script[data-class-ink], script[data-jpwn-cloud]")) {
     const cloud = document.createElement("script");
-    cloud.src = url("js/cloud-sync.js");
+    cloud.src = engineUrl("js/cloud-sync.js");
     cloud.dataset.jpwnCloud = "1";
     cloud.onload = () => {
       const s = document.createElement("script");
-      s.src = url("js/class-notes.js");
+      s.src = engineUrl("js/class-notes.js");
       s.dataset.classInk = "1";
       document.body.appendChild(s);
     };
     cloud.onerror = () => {
       const s = document.createElement("script");
-      s.src = url("js/class-notes.js");
+      s.src = engineUrl("js/class-notes.js");
       s.dataset.classInk = "1";
       document.body.appendChild(s);
     };
@@ -832,7 +849,7 @@
 
   function loadBookScript(src) {
     return new Promise((resolve, reject) => {
-      const abs = url(src);
+      const abs = sharedUrl(src);
       const found = [...document.scripts].some((s) => s.src && s.src.replace(/\/+$/, "") === new URL(abs, document.baseURI).href.replace(/\/+$/, ""));
       if (src === "js/book-manifest.js" && window.JPWN_BOOK_MANIFEST) {
         resolve();

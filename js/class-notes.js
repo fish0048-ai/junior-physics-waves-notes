@@ -13,7 +13,9 @@
     const path = (location.pathname || "").replace(/\\/g, "/");
     const leaf = path.split("/").filter(Boolean).pop() || "index.html";
     const mode = document.body.dataset.mode || "";
-    return `${document.body.dataset.page || "page"}:${document.body.dataset.section || leaf}:${mode || "lecture"}`;
+    const key = `${document.body.dataset.page || "page"}:${document.body.dataset.section || leaf}:${mode || "lecture"}`;
+    const bookId = document.body.dataset.book || "";
+    return bookId ? `${bookId}/${key}` : key;
   })();
 
   const state = {
