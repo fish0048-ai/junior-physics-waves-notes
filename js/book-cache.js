@@ -1,6 +1,7 @@
 (function () {
-  const LS = "jpwn.bookPrefetch";
-  const CH = "jpwn-book";
+  const bookSuffix = document.body?.dataset?.book ? "." + document.body.dataset.book : "";
+  const LS = "jpwn.bookPrefetch" + bookSuffix;
+  const CH = "jpwn-book" + bookSuffix;
 
   function siteUrl(path) {
     const href = String(path || "");

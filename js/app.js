@@ -107,11 +107,15 @@
 
   const LS_INQUIRY = "jpwn.inquiryWrites";
   const LS_REVEAL = "jpwn.revealed";
+  /* 分冊（如 sem2）與上學期小節編號相同，儲存鍵與檔名要分開 */
+  const BOOK_ID = document.body.dataset.book || "";
+  const BOOK_LABEL = document.body.dataset.bookLabel || "";
+  const FILE_PREFIX = BOOK_LABEL ? `國中理化${BOOK_LABEL}_` : "國中理化_";
 
   function pageStoreKey() {
     const classId = localStorage.getItem("jpwn.classId") || "default";
     const sec = document.body.dataset.section || document.body.dataset.page || "page";
-    return `${classId}::${sec}`;
+    return BOOK_ID ? `${classId}::${BOOK_ID}/${sec}` : `${classId}::${sec}`;
   }
 
   function inquiryStoreKey() {
@@ -616,8 +620,8 @@
       ? "段考練習"
       : "講義";
     document.title = withAnswers
-      ? `國中理化_${secId}_${kind}_含答案`
-      : `國中理化_${secId}_${kind}`;
+      ? `${FILE_PREFIX}${secId}_${kind}_含答案`
+      : `${FILE_PREFIX}${secId}_${kind}`;
     toast("請選「另存為 PDF」。若左下角出現網址，請取消勾選「頁首與頁尾」");
     const restoreScale = window.NotesLayout?.resetFontScaleForPrint?.();
     document.body.classList.add("is-printing");

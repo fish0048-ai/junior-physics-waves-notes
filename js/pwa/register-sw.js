@@ -4,8 +4,9 @@
   if (!("serviceWorker" in navigator)) return;
 
   function rootPrefix() {
-    const root = (document.body && document.body.dataset.root) || ".";
-    return root.replace(/\/$/, "") || ".";
+    const root = ((document.body && document.body.dataset.root) || ".").replace(/\/$/, "") || ".";
+    if (document.body && document.body.dataset.book) return root === "." ? ".." : root + "/..";
+    return root;
   }
 
   function swUrls() {

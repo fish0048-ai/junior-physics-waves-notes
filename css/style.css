@@ -2396,6 +2396,40 @@ ol.q li, ul.q li { margin: 5px 0; }
 .site-nav a.is-on,
 .section-nav a.is-on { background: var(--green-700); color: #fff; border-color: var(--green-700); }
 .section-nav a.is-draft { color: #78716c; font-weight: 600; }
+/* 上／下學期切換 */
+.book-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 2px;
+  margin-right: 10px;
+  padding: 2px;
+  border: 1.5px solid var(--green-700);
+  border-radius: 999px;
+  background: var(--green-50);
+}
+.site-nav .book-switch > a,
+.site-nav .book-switch > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--green-900);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.site-nav .book-switch > a:hover { background: var(--green-100); }
+.site-nav .book-switch > .is-on { background: var(--green-900); color: #fff; }
+body.ink-draw .site-nav .book-switch > span { min-height: 44px; }
+@media (max-width: 800px) {
+  .site-nav .book-switch > a,
+  .site-nav .book-switch > span { min-height: 40px; }
+}
 /* ── 可收闔 section-nav（chapter nav ＆ exam nav 共用） ── */
 details.section-nav {
   display: block;
